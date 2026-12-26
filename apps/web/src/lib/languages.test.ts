@@ -9,6 +9,7 @@ describe("launch language policy", () => {
 
   it("keeps Afghanistan Dari separate from Iranian Persian", () => {
     expect(launchLanguages.find(({ code }) => code === "prs-AF")?.label).toBe("Dari (Afghanistan)");
-    expect(launchLanguages.some(({ code }) => code === "fa-IR")).toBe(false);
+    const codes: string[] = launchLanguages.map(({ code }) => code);
+    expect(codes).not.toContain("fa-IR");
   });
 });
