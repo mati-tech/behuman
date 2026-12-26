@@ -17,7 +17,7 @@ T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/b
 
 ## Scaffolded
 - Responsive Next.js writing workspace and eleven-language selector.
-- Neon Auth server integration, email/password actions and auth proxy.
+- Neon Auth server integration, email/password actions, same-origin auth route handler and Next.js 16 route protection proxy.
 - Server-side document persistence scoped by authenticated Neon user ID.
 - Private file upload endpoint using Neon S3-compatible Object Storage; 10 MB limit and server-side authorization.
 - Application schema migration in `database/migrations/` (not applied to hosted Neon).
@@ -26,14 +26,16 @@ T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/b
 
 ## Validation / blockers
 - PR #2 remains open and unmerged.
-- Latest CI run `51961409738` passed on commit `6e70e0fc8250bee7ce24dc729d94e5c464a41e26`: API lint/format/typecheck/tests/build checks passed; web lint/typecheck/language tests/production build passed.
-- Sign-up/sign-in, database persistence and private uploads have not yet been verified end-to-end.
+- Latest CI run `51961575442` passed on current PR head `54ee74bb035b615e2772811398577a38305a1c80`: API lint/format/typecheck/tests passed; web lint/typecheck/language tests and production build passed.
+- Sign-up/sign-in, session restoration, database persistence and private uploads have not yet been verified end-to-end.
+- Neon Auth currently has no trusted production origins; localhost is allowed. Email/password is enabled but email verification is disabled. Add the Render origin and configure production SMTP/verification before public launch.
 - Hosted database migration has not been applied.
 - Render Blueprint has not been synced/created in Render, approved or deployed.
 
 ## Next
-1. Complete the Neon conversion and get all CI checks green.
-2. Apply the SQL migration to the BeHuman Neon branch only after owner approval.
+1. Obtain owner review/approval and merge PR #2.
+2. After explicit approval, apply the SQL migration to the BeHuman Neon branch only.
 3. Create and review a Render Blueprint plan; do not approve or deploy without explicit approval.
-4. Configure Neon database and scoped storage credentials as Render secrets; verify auth, drafts and private uploads.
-5. Continue NLP pipeline and rewrite engine work as separate tasks.
+4. Configure Neon database and branch-scoped storage credentials as Render secrets; verify auth, drafts and private uploads.
+5. Add the assigned Render origin to Neon Auth trusted origins and configure production email verification.
+6. Continue NLP pipeline and rewrite engine work as separate tasks.

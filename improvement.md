@@ -45,3 +45,5 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Status:** Open
 
 - **Additional production gate:** Add the assigned Render origin to Neon Auth trusted origins and enable email verification after configuring a production SMTP provider.
+
+- **Auth route protection:** Next.js 16 route proxy must be present in addition to per-action/per-route session checks. Added `apps/web/proxy.ts`; CI and end-to-end session restoration still need verification against the hosted Neon branch.

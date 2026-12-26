@@ -27,8 +27,8 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 | Repository bootstrap | 🟢 | README.md, AGENT.md |
 | API skeleton | 🟢 | services/api/src/behuman_api/main.py |
 | NLP pipeline | ❌ | planned under services/api/src/behuman_api |
-| Web application | 🟡 | apps/web (in progress) |
-| Persistence/auth | 🟡 | Neon Managed Auth, Postgres and private Object Storage integration in progress |
+| Web application | 🟡 | apps/web (T-06 PR open; CI green) |
+| Persistence/auth | 🟡 | Neon integration scaffolded; hosted end-to-end verification pending |
 | CI and tests | 🟢 | .github/workflows/ci.yml, services/api/tests |
 | Research | 🟡 | docs/RESEARCH.md |
 
@@ -113,9 +113,9 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Accept:** Regression suite covers named entities, numbers, dates, quotations, negation, modality and technical vocabulary; unsafe candidates are rejected or flagged.
 
 ### T-06 — Web application MVP
-- **Status:** In progress · agent-gpt-6 · 2026-12-26
+- **Status:** In progress · PR #2 open · CI green · 2026-12-26
 - **Description:** Create the Next.js workspace with editor, language selection, tone controls, diff and transparent processing trace; integrate Neon Managed Auth, Postgres and private Object Storage for accounts and saved documents; prepare Render hosting.
-- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests; Neon Auth flows, server-side user-scoped persistence and private object uploads are implemented and tested. Pricing and billing are explicitly deferred.
+- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests; Neon Auth flows, server-side user-scoped persistence and private object uploads are implemented and tested end-to-end after the approved hosted migration and secure environment setup. Pricing and billing are explicitly deferred.
 
 ### T-07 — Evaluation harness and model selection
 - **Status:** Planned
