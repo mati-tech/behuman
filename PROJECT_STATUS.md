@@ -13,11 +13,12 @@ BeHuman repository bootstrap is underway. The repository was empty at start; the
 
 ## In flight
 - **T-01:** Repository bootstrap (agent-gpt-6), awaiting owner review and merge. See `AGENT.md` §8.
+- **Language scope:** Eleven launch targets are now specified. Afghanistan Dari (`prs-AF`, ISO 639-3 `prs`) is an additional target and is explicitly distinct from Iranian Persian/Farsi (`fa-IR` / `pes`).
 
 ## Blocked on owner
-- Confirm launch-language priority if it differs from 2026 total-speaker ranking.
+- Confirm launch-language priority if it differs from the ten-language speaker-ranking baseline; Afghanistan Dari has been added as an explicit owner-requested eleventh target.
 - Confirm product direction for account creation, storage and pricing before those features are implemented.
 - Explicit approval required before hosted infrastructure, paid services, deployments, secrets, or production data operations.
 
 ## Next
-Review and merge PR #1. Then define multilingual evaluation and preservation tests (T-02) before selecting a production model.
+Review and merge PR #1. Then define multilingual evaluation and preservation tests (T-02), including Afghanistan Dari-specific fixtures and reviewer criteria, before selecting a production model.
