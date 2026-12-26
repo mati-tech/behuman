@@ -1,7 +1,13 @@
-"""Provider-neutral, deterministic rewrite baseline with conservative no-op fallbacks."""
+"""Provider-neutral, deterministic rewrite baseline with conservative no-op fallbacks.
+
+When an OpenAI-compatible model is configured (see ``llm_rewrite``), an optional
+model-backed path runs first and must pass preservation gates; otherwise, and on
+any failure, the deterministic baseline below is used.
+"""
 
 import re
 
+from behuman_api import llm_rewrite
 from behuman_api.schemas import (
     PreservationReport,
     RewriteRequest,
@@ -79,6 +85,48 @@ def _split_protected(text: str) -> list[tuple[str, bool]]:
 
 def _protected_values(text: str) -> list[str]:
     return [match.group(0) for match in _PROTECTED.finditer(text)]
+
+
+async def rewrite_text_async(request: RewriteRequest) -> RewriteResponse:
+    """Try the model-backed path (if configured) with preservation gates, then fall
+    back to the deterministic baseline on any failure or when it is disabled."""
+    if llm_rewrite.llm_enabled():
+        result = await llm_rewrite.generate(request.text, request.language, request.style)
+        if result is not None:
+            candidate, warnings, numbers_ok, links_ok = result
+            changed = candidate != request.text
+            trace = (
+                [
+                    RewriteTraceEvent(
+                        rule_id=f"llm.{llm_rewrite.model_name()}",
+                        description=(
+                            "Model-generated rewrite; checked to preserve numbers, links, length."
+                        ),
+                        replacements=0,
+                    )
+                ]
+                if changed
+                else []
+            )
+            return RewriteResponse(
+                language=request.language,
+                style=request.style,
+                original_text=request.text,
+                rewritten_text=candidate,
+                changed=changed,
+                status="rewritten" if changed else "unchanged",
+                method="llm",
+                trace=trace,
+                preservation=PreservationReport(
+                    protected_spans_preserved=links_ok,
+                    language_scope_respected=True,
+                    no_external_generation=False,
+                    numbers_preserved=numbers_ok,
+                    links_preserved=links_ok,
+                ),
+                warnings=warnings,
+            )
+    return rewrite_text(request)
 
 
 def rewrite_text(request: RewriteRequest) -> RewriteResponse:

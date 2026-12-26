@@ -1,6 +1,6 @@
 # Rewrite API contract (v1)
 
-**Status:** Experimental deterministic baseline. No LLM, translation service, model weights or external provider is used.
+**Status:** Experimental. A deterministic baseline runs by default (no LLM or external provider). An optional, provider-neutral model-backed path can be enabled by an operator via environment variables; see "Optional model-backed path" below.
 
 ## Endpoint
 
@@ -28,9 +28,29 @@ Before applying a rule, the service protects URLs, email addresses, inline code,
 
 The configured rules are narrow lexical substitutions. They do not intentionally alter negation, entities or factual values. This deterministic check is not a semantic equivalence proof; it cannot detect every contextual or grammatical nuance. Treat output as a suggestion for user review.
 
+## Optional model-backed path
+
+A provider-neutral model path is available but **disabled by default**. It activates only when `REWRITE_API_KEY` and `REWRITE_MODEL` are set, and it calls any OpenAI-compatible chat-completions endpoint (Groq, OpenRouter, Cloudflare Workers AI, the Neon AI Gateway, Google's OpenAI-compatible endpoint, and similar). Configuration is entirely through environment variables:
+
+- `REWRITE_API_KEY` — provider API key (required to enable the path).
+- `REWRITE_MODEL` — model identifier, e.g. an open-weight model such as Llama 3.3 70B or Qwen3 (required to enable the path).
+- `REWRITE_API_BASE` — base URL of the provider; defaults to Groq's OpenAI-compatible endpoint.
+- `REWRITE_TIMEOUT` — request timeout in seconds (default 25).
+- `REWRITE_MAX_CHARS` — inputs longer than this skip the model path and use the baseline (default 8000).
+
+When enabled, the model path runs first. Every candidate must pass conservative **preservation gates** before it is accepted:
+- the set of numeric/date/time tokens must be identical to the source;
+- the set of URLs and email addresses must be identical to the source;
+- the length ratio must stay within 0.5×–2.0× of the source;
+- the non-ASCII letter ratio must stay close to the source, rejecting gross language switches.
+
+If the model is unavailable, errors, or any gate fails, the service falls back to the deterministic baseline (which may itself be a safe no-op). Model-backed responses report `method: "llm"` and `preservation.no_external_generation: false`; deterministic responses report `method: "deterministic"`. The prompt instructs the model to keep the same language and preserve all facts, and explicitly forbids attempting to evade AI-detection tools.
+
+Operators should choose a provider that does not train on submitted prompts, to honor the privacy commitment below.
+
 ## Privacy and safety
 
-The endpoint does not persist, log, or send submitted text to an external provider. It does not optimize AI-detector scores and makes no claim about detector outcomes. No model or dataset licensing decision is implied by this implementation.
+By default the endpoint does not persist, log, or send submitted text to any external provider. When the optional model-backed path is enabled by an operator, submitted text is sent to the configured provider solely to generate the rewrite; choose a no-training provider accordingly. The service does not optimize AI-detector scores and makes no claim about detector outcomes. No model or dataset licensing decision is implied by this implementation.
 
 ## Next evaluation requirements
 

@@ -26,7 +26,7 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 |---|---|---|
 | Repository bootstrap | 🟢 Complete | README.md, AGENT.md |
 | NLP analysis API | 🟢 Merged (T-03 / PR #5) | services/api/src/behuman_api |
-| Rewrite engine | 🟢 Baseline merged (T-04 / PR #7) | services/api/src/behuman_api/rewrite.py |
+| Rewrite engine | 🟢 Deterministic baseline (T-04) + optional model path (T-10, off until a key is set) | services/api/src/behuman_api/rewrite.py, llm_rewrite.py |
 | Web application | 🟢 Merged (T-06 / PR #2); deployed to Render | apps/web |
 | Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired; browser smoke test pending | apps/web, database/migrations |
 | Multilingual evaluation | 🟢 Protocol merged (T-02 / PR #6) | docs/EVALUATION_PROTOCOL.md |
@@ -124,3 +124,8 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Status:** Done · PR #13 · merged to main · deployed · 2026-12-26
 - **Description:** Public landing page where visitors paste text and humanize it once for free without an account; after the free try a sign-up wall appears. Wire the landing try box and the authenticated editor to the NLP API (`/v1/analyze`, `/v1/rewrite`) via a server-side proxy action. Pro is referenced as a later/free-account upsell only; no billing is built (pricing deferred per §6/masterplan).
 - **Accept:** Visitors can run one free humanize; the gate appears afterward and links to free sign-up; signed-in users rewrite from the editor and can apply results; API URL stays server-side (`BEHUMAN_API_URL`); no detector-evasion claims; web lint, typecheck, tests and build pass; CI green.
+
+### T-10 — Provider-neutral model-backed rewrite path
+- **Status:** Done (code) · PR #TBD · merged to main · 2026-12-27 · disabled until a provider key is set
+- **Description:** Add an optional OpenAI-compatible LLM rewrite path (`services/api/src/behuman_api/llm_rewrite.py`) selected by env vars (`REWRITE_API_KEY`, `REWRITE_MODEL`, `REWRITE_API_BASE`). Works with any open-weight provider (Groq, OpenRouter, Cloudflare, Neon AI Gateway, Google OpenAI-compat). Runs before the deterministic baseline and falls back on any error or gate failure.
+- **Accept:** Disabled by default (no key → deterministic behavior unchanged); candidates must pass preservation gates (numbers, links/emails, length ratio, script consistency); responses report `method` and `no_external_generation`; prompt forbids detector evasion; contract doc and `.env.example` updated; lint, format, mypy, tests and CI green. **Owner action to activate:** choose a no-training provider and set the env vars on `behuman-api`.

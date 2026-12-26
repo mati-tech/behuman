@@ -83,11 +83,18 @@ class RewriteTraceEvent(BaseModel):
 
 
 class PreservationReport(BaseModel):
-    """Checks that the baseline can perform deterministically."""
+    """Preservation checks applied to a rewrite candidate.
+
+    ``no_external_generation`` is True for the deterministic baseline and False
+    when a language model produced the candidate (the model-backed path still
+    enforces the number/link/length/script gates below before accepting it).
+    """
 
     protected_spans_preserved: bool
     language_scope_respected: bool
-    no_external_generation: Literal[True] = True
+    no_external_generation: bool = True
+    numbers_preserved: bool | None = None
+    links_preserved: bool | None = None
 
 
 class RewriteResponse(BaseModel):
@@ -100,6 +107,7 @@ class RewriteResponse(BaseModel):
     rewritten_text: str
     changed: bool
     status: Literal["rewritten", "unchanged", "unsupported_language"]
+    method: Literal["deterministic", "llm"] = "deterministic"
     trace: list[RewriteTraceEvent] = Field(default_factory=list)
     preservation: PreservationReport
     warnings: list[str] = Field(default_factory=list)
