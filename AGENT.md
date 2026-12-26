@@ -28,7 +28,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 | API skeleton | 🟢 | services/api/src/behuman_api/main.py |
 | NLP pipeline | ❌ | planned under services/api/src/behuman_api |
 | Web application | 🟡 | apps/web (in progress) |
-| Persistence/auth | 🟡 | Supabase Postgres/Auth/Storage selected; integration in progress |
+| Persistence/auth | 🟡 | Neon Managed Auth, Postgres and private Object Storage integration in progress |
 | CI and tests | 🟢 | .github/workflows/ci.yml, services/api/tests |
 | Research | 🟡 | docs/RESEARCH.md |
 
@@ -36,7 +36,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 ### Chosen stack
 - **Web:** Next.js + TypeScript + responsive CSS.
 - **API / NLP:** Python 3.12+, FastAPI, Pydantic; Hugging Face Transformers for experiments; Pytest, Ruff and mypy.
-- **Data/auth/storage:** Supabase Postgres, Auth and Storage are the selected services for user accounts and saved documents. Build against environment-configured Supabase clients and local-safe migrations; no hosted project, secrets or production migration is provisioned yet.
+- **Data/auth/storage:** Neon Managed Better Auth, Neon Postgres and private Neon Object Storage. Query Postgres only from server-side handlers after checking the Neon Auth session; keep credentials in server environment variables.
 - **Delivery:** Docker and GitHub Actions. Keep local development possible without paid credentials.
 - **Why split ecosystems:** UI/product work benefits from the mainstream TypeScript web stack; multilingual NLP research, model tooling and evaluation are substantially better supported in Python. API boundary is typed HTTP/JSON.
 - **Alternatives rejected:** (1) all-Next.js/TypeScript: simpler initially, but weakens access to the Python NLP/model ecosystem; (2) all-Python Django: viable, but sacrifices the Next.js frontend ecosystem and clear typed API boundary. Do not revisit without owner sign-off.
@@ -48,7 +48,7 @@ Input validation → language detection / user override → document structure a
 Start with deterministic, testable pipeline contracts and baseline rules. Benchmark mT5 and other openly licensed multilingual text-to-text models; evaluate language-specific checkpoints before selecting production models. Model cards, dataset licenses, provenance, inference cost and language quality must be reviewed before adoption. Keep provider/model adapters replaceable. Do not use translation round-trips as a default rewrite strategy because they can distort meaning. For Dari, explicitly test Afghanistan Dari rather than treating Iranian Persian performance as a proxy.
 
 ### Data model
-Supabase Auth owns identities. Postgres stores user profiles, documents, rewrite_runs, rewrite_candidates, evaluations and consent/settings with user-scoped Row Level Security. Supabase Storage holds user-uploaded files in private buckets with per-user access policies. Minimize retention; default to no training use of user text.
+Neon Managed Better Auth owns identities and sessions. Neon Postgres stores documents, rewrite_runs, rewrite_candidates, evaluations and consent/settings. Server-side queries must scope every read/write to the authenticated user ID. Neon Object Storage holds user uploads in a private bucket; never expose storage credentials to the browser. Minimize retention; default to no training use of user text.
 
 ## §4 Setup & commands
 API (Python 3.12+):
@@ -63,8 +63,8 @@ API (Python 3.12+):
 
 Root:
 - CI: GitHub Actions runs API lint, typecheck, tests and compile check on pull requests and pushes to main.
-- Web: `cd apps/web && npm install && npm run dev`; checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
-- Copy `.env.example` to `.env` only for local development; never commit secrets.
+- Web: `cd apps/web && npm install && npm run dev`; configure `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `DATABASE_URL` and `AWS_*`; checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
+- Copy `apps/web/.env.example` to `apps/web/.env.local` for local development; never commit secrets.
 
 ## §5 Conventions
 - One backlog task (T-XX) per branch and PR.

@@ -6,12 +6,6 @@ import { launchLanguages } from "@/lib/languages";
 
 type SavedDocument = { id: string; title: string; content: string; language: string; updated_at: string };
 
-const languages = [
-  ["en", "English"], ["zh", "Mandarin Chinese"], ["hi", "Hindi"], ["es", "Spanish"],
-  ["ar", "Standard Arabic"], ["fr", "French"], ["bn", "Bengali"], ["pt", "Portuguese"],
-  ["id", "Indonesian"], ["ur", "Urdu"], ["prs-AF", "Dari (Afghanistan)"],
-];
-
 export function Editor({ documents }: { documents: SavedDocument[] }) {
   const [selectedId, setSelectedId] = useState("");
   const [title, setTitle] = useState("Untitled draft");
