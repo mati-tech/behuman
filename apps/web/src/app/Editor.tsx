@@ -3,6 +3,7 @@
 import { useState, useTransition, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { saveDocument } from "./actions";
+import { launchLanguages } from "@/lib/languages";
 
 type SavedDocument = { id: string; title: string; content: string; language: string; updated_at: string };
 
@@ -94,7 +95,7 @@ export function Editor({ documents, userId }: { documents: SavedDocument[]; user
         </div>
         <input className="title-input" aria-label="Document title" value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="controls">
-          <label>Language<select value={language} onChange={(e) => setLanguage(e.target.value)}>{languages.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label>
+          <label>Language<select value={language} onChange={(e) => setLanguage(e.target.value)}>{launchLanguages.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}</select></label>
           <label>Writing style<select value={tone} onChange={(e) => setTone(e.target.value)}>{["Natural", "Clear and concise", "Professional", "Academic", "Friendly"].map((item) => <option key={item}>{item}</option>)}</select></label>
         </div>
         <textarea className="writing-area" value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste or write your draft here. Your writing stays in your private workspace." />
