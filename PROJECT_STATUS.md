@@ -3,22 +3,29 @@
 **Last updated:** 2026-12-26
 
 ## Snapshot
-T-01 repository bootstrap is complete and merged into `main` via [PR #1](https://github.com/mati-tech/behuman/pull/1) (squash merge `d9c64cb3a78de85fa57a8c7dd1ee47349ce57c34`). The PR head's latest GitHub Actions CI run passed before merge.
+T-01 is merged via [PR #1](https://github.com/mati-tech/behuman/pull/1). T-06 is implemented on [PR #2](https://github.com/mati-tech/behuman/pull/2), still open for owner review; latest CI run `51964570529` passed on its current head `cae60afd9e2f6815b6d4008bbcb64a80b84f0f59`.
 
-## What works
-- Filled `masterplan.md`, mission, stack decision, collaboration rules, eight-task backlog and research shortlist are documented.
-- Minimal FastAPI `/health` endpoint is implemented.
-- GitHub Actions CI passed on the final PR head: Ruff lint, Ruff format, mypy, pytest and Python compile check.
-- A local smoke test of the health endpoint also passed (1 test).
-- Eleven launch targets are specified. Afghanistan Dari (`prs-AF`, ISO 639-3 `prs`) is an additional target and is explicitly distinct from Iranian Persian/Farsi (`fa-IR` / `pes`).
+## Confirmed infrastructure
+- GitHub: source control.
+- Render: hosting target; Blueprint prepared with automatic deploys disabled; no services/deployments created.
+- Neon: dedicated project `behuman`, PostgreSQL 17 in AWS Frankfurt; Managed Better Auth provisioned; private bucket `behuman-user-files` created.
+- Supabase is not used for BeHuman; the owner's unrelated Supabase project remains untouched.
+- Eleven launch targets include Afghanistan Dari (`prs-AF`) separately from Iranian Persian/Farsi (`fa-IR` / `pes`).
 
-## In flight
-- No implementation task is currently in progress.
-- **T-02:** Multilingual benchmark and language policy is next. Include Afghanistan Dari-specific fixtures and Afghanistan-based reviewer criteria.
+## What works / is scaffolded
+- T-01 FastAPI health endpoint, tests, Docker and CI.
+- T-06 Next.js writing workspace, Neon Auth integration, user-scoped draft persistence, private file upload route, SQL migration and Render Blueprint are in PR #2.
+- T-02 evaluation protocol and language matrix are drafted on `docs/T-02-multilingual-benchmark`; no corpus has been collected and no model benchmark has been run.
 
-## Blocked on owner
-- Confirm product direction for account creation, storage and pricing before those features are implemented.
-- Explicit approval required before hosted infrastructure, paid services, deployments, secrets, or production data operations.
+## Owner gates / validation gaps
+- PR #2 and the T-02 PR are not merged; review/approval remains with the owner.
+- Neon hosted migration is not applied; auth, persistence and storage require end-to-end verification.
+- Render Blueprint has not been synced, services have not been created, and no deployment has occurred.
+- Add Render origin to Neon Auth trusted origins and configure production SMTP/email verification before public launch.
+- No user text is used for model training without explicit opt-in.
 
 ## Next
-Start T-02 on its own branch: define the locale/script matrix, evaluation corpus policy, human-review rubric and baseline metrics for all eleven launch languages. Do not select a production model until per-language evaluation requirements are clear.
+1. Review PR #2 (T-06) and PR #3 (T-02).
+2. After owner approval, apply the schema migration to the BeHuman Neon branch only.
+3. Review a Render Blueprint plan; do not apply or deploy without explicit approval.
+4. Implement T-03 API contracts and language/locale handling after T-02 is reviewed.
