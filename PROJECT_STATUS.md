@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-26
 
 ## Snapshot
-BeHuman repository bootstrap is underway. The repository was empty at start; there were no pre-existing commits, source files or open PRs. The filled owner masterplan, README and CI workflow are on main / the T-01 branch as appropriate. Bootstrap implementation is on `docs/T-01-bootstrap` in [PR #1](https://github.com/mati-tech/behuman/pull/1).
+BeHuman repository bootstrap is underway. The repository was empty at start; there were no pre-existing commits, source files or open PRs. The filled owner masterplan and initial CI workflow were added to main; the T-01 branch has been synchronized with latest main. Bootstrap implementation is on `docs/T-01-bootstrap` in [PR #1](https://github.com/mati-tech/behuman/pull/1).
 
 ## What works
 - Filled `masterplan.md`, mission, stack decision, collaboration rules, eight-task backlog and research shortlist are documented.
