@@ -1,8 +1,8 @@
 """Conservative, dependency-free language identification heuristics."""
 
 import unicodedata
-from typing import Literal
 from collections import Counter
+from typing import Literal
 
 from behuman_api.schemas import LANGUAGE_LABELS, LanguageAnalysis, LanguageCode
 
