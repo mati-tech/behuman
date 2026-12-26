@@ -48,7 +48,7 @@ This is a research shortlist, not an endorsement of detector-evasion claims. We 
 
 ## Launch language set
 
-Initial priority list from the 2026 total-speaker ranking:
+Initial priority list from the 2026 total-speaker ranking, expanded with the owner's explicit Afghanistan Dari requirement:
 1. English (en)
 2. Mandarin Chinese (zh; specify simplified/traditional locale)
 3. Hindi (hi)
@@ -59,8 +59,13 @@ Initial priority list from the 2026 total-speaker ranking:
 8. Portuguese (pt; Brazil/Portugal variants)
 9. Indonesian (id)
 10. Urdu (ur; RTL and script handling)
+11. **Dari — Afghanistan (prs-AF; ISO 639-3: prs)**
 
-Source for prioritization: [2026 ranking using Ethnologue data](https://www.visualcapitalist.com/ranked-the-worlds-most-spoken-languages-in-2026/). Speaker rankings are not a proxy for available training data or model quality.
+**Important distinction:** The Dari target is the variety used in Afghanistan. Do not label it Iranian Persian/Farsi or use Iranian Persian (fa-IR / commonly ISO 639-3 pes) as a substitute. Keep Afghan Dari separate in language detection, user-facing language selection, model evaluation and reviewer recruitment. Where models expose only a broad Persian label, require explicit validation with Afghanistan Dari speakers before claiming Dari support.
+
+The first ten languages follow the referenced speaker-ranking source; Afghanistan Dari is an additional owner-requested launch target and is not being presented as a top-ten ranking result. Speaker rankings are not a proxy for available training data or model quality.
+
+Source for the first-ten prioritization: [2026 ranking using Ethnologue data](https://www.visualcapitalist.com/ranked-the-worlds-most-spoken-languages-in-2026/).
 
 ## Reading list
 - Xue et al., *mT5: A massively multilingual pre-trained text-to-text transformer*, NAACL 2021: https://aclanthology.org/2021.naacl-main.41/
