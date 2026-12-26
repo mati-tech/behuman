@@ -30,6 +30,7 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Web application | 🟢 Merged (T-06 / PR #2); not deployed | apps/web |
 | Persistence/auth | 🟡 Scaffolded; hosted end-to-end verification pending | apps/web, database/migrations |
 | Multilingual evaluation | 🟢 Protocol merged (T-02 / PR #6) | docs/EVALUATION_PROTOCOL.md |
+| Deployment | 🟡 API live on Render (https://behuman-api.onrender.com); web app not deployed | render.yaml |
 | CI and tests | 🟢 | .github/workflows/ci.yml |
 
 ## §3 Architecture
