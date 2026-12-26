@@ -20,12 +20,24 @@ The project is moving from bootstrap into application development. The web app i
 
 ## Architecture
 
-- **Web:** Next.js, TypeScript, Tailwind CSS (planned).
+- **Web:** Next.js 15, React, TypeScript and responsive CSS.
 - **NLP API:** Python, FastAPI, Hugging Face ecosystem.
 - **Data/auth/storage:** Supabase Auth, Postgres and private Storage are the chosen services. Hosted resources are not yet provisioned.
 - **Quality:** Vitest, pytest, Ruff, mypy, GitHub Actions.
 - **Pricing:** Deferred; no billing or subscriptions in the current build scope.
 - **Packaging:** Docker.
+
+## Web app quick start
+
+Requires Node.js 20+ and a Supabase project. Copy `apps/web/.env.example` to `apps/web/.env.local`, then set the Supabase project URL and anon key. Apply the SQL migration in `supabase/migrations/` to your Supabase project only after reviewing it.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The web CI runs lint, typecheck, language-policy tests and a production build.
 
 ## API quick start
 
