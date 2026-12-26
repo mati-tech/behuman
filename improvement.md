@@ -5,8 +5,8 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 ## IMP-001 — Multilingual quality is unproven
 - **Severity:** High
 - **Where:** Planned NLP/model pipeline
-- **Finding:** A model's advertised language coverage does not establish rewriting quality for each language, dialect or script.
-- **Fix idea:** Build a per-language human-reviewed benchmark and report quality separately before enabling a language in production.
+- **Finding:** A model's advertised language coverage does not establish rewriting quality for each language, dialect or script. Afghanistan Dari (`prs-AF`) must be evaluated independently; Iranian Persian/Farsi performance is not a valid substitute.
+- **Fix idea:** Build a per-language human-reviewed benchmark and report quality separately before enabling a language in production. Include Afghanistan Dari reviewers and Afghanistan-specific usage examples.
 - **Status:** Open
 
 ## IMP-002 — Meaning drift during rewriting
