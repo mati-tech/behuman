@@ -6,7 +6,7 @@ BeHuman is an open-source, multilingual writing-quality platform. It analyzes te
 
 ## Project status
 
-The project is in its bootstrap phase. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AGENT.md](AGENT.md) before contributing.
+The project is in its bootstrap phase. Read [AGENT.md](AGENT.md), [improvement.md](improvement.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before contributing.
 
 ## Planned capabilities
 
@@ -14,19 +14,48 @@ The project is in its bootstrap phase. See [PROJECT_STATUS.md](PROJECT_STATUS.md
 - Language-aware rewriting with adjustable tone and formality.
 - Meaning, entity, number, and language-preservation checks.
 - Side-by-side diffs and transparent revision traces.
-- Evaluation across ten launch languages.
+- Evaluation across ten launch languages: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu.
 
-## Planned stack
+## Architecture
 
-- Web: Next.js, TypeScript, Tailwind CSS.
-- NLP API: Python, FastAPI, Hugging Face ecosystem.
-- Data and auth: Supabase (Postgres/Auth), introduced only when needed.
-- Quality: Vitest, pytest, Ruff, mypy, GitHub Actions, Docker.
+- **Web:** Next.js, TypeScript, Tailwind CSS (planned).
+- **NLP API:** Python, FastAPI, Hugging Face ecosystem.
+- **Data/auth:** Supabase Postgres/Auth when persistence is needed; no hosted resources are provisioned.
+- **Quality:** Vitest, pytest, Ruff, mypy, GitHub Actions.
+- **Packaging:** Docker.
 
-## Development
+## API quick start
 
-The runnable API and exact commands will be documented here as the first implementation lands. For now, read [AGENT.md](AGENT.md) for the architecture and task plan.
+Requires Python 3.12+.
 
-## Research references
+```bash
+cd services/api
+python -m pip install -e ".[dev]"
+uvicorn behuman_api.main:app --reload
+```
 
-See [docs/RESEARCH.md](docs/RESEARCH.md) for open-source projects and research informing the design. BeHuman will implement its own pipeline and will not copy third-party code or model weights without verifying their licenses and provenance.
+Open http://127.0.0.1:8000/health for the health endpoint.
+
+Run checks from `services/api`:
+
+```bash
+ruff check .
+ruff format --check .
+mypy src
+pytest
+python -m compileall -q src
+```
+
+Build the API container from the repository root:
+
+```bash
+docker build -t behuman-api -f services/api/Dockerfile services/api
+```
+
+## Research
+
+See [docs/RESEARCH.md](docs/RESEARCH.md) for open-source references and the proposed algorithm. BeHuman will implement its own pipeline and will not copy third-party code or model weights without verifying licenses and provenance.
+
+## Contributing
+
+Read [AGENT.md](AGENT.md) first. Use one task per branch and PR, Conventional Commits, and update the coordination Markdown files in place.
