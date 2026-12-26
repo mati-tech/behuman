@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition, type ChangeEvent } from "react";
-import { createClient } from "@/lib/supabase/browser";
 import { saveDocument } from "./actions";
 import { launchLanguages } from "@/lib/languages";
 
@@ -13,7 +12,7 @@ const languages = [
   ["id", "Indonesian"], ["ur", "Urdu"], ["prs-AF", "Dari (Afghanistan)"],
 ];
 
-export function Editor({ documents, userId }: { documents: SavedDocument[]; userId: string }) {
+export function Editor({ documents }: { documents: SavedDocument[] }) {
   const [selectedId, setSelectedId] = useState("");
   const [title, setTitle] = useState("Untitled draft");
   const [content, setContent] = useState("");
@@ -59,11 +58,10 @@ export function Editor({ documents, userId }: { documents: SavedDocument[]; user
     setUploading(true);
     setNotice("Uploading to your private storage…");
     try {
-      const supabase = createClient();
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const path = `${userId}/${crypto.randomUUID()}-${safeName}`;
-      const { error } = await supabase.storage.from("user-files").upload(path, file, { upsert: false });
-      if (error) throw error;
+      const formData = new FormData();
+      formData.set("file", file);
+      const response = await fetch("/api/files", { method: "POST", body: formData });
+      if (!response.ok) throw new Error("Upload failed.");
       setNotice("File uploaded to your private storage.");
     } catch {
       setNotice("Upload failed. Check your connection and try again.");

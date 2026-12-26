@@ -1,35 +1,37 @@
 # BeHuman
 
-BeHuman is an open-source, multilingual writing-quality platform. It analyzes text and helps people revise AI-assisted drafts into clear, natural, coherent writing while preserving meaning, facts, and the author's intent.
+BeHuman is an open-source, multilingual writing-quality platform. It helps people revise AI-assisted drafts while preserving meaning, facts and author intent.
 
-> **Responsible-use principle:** BeHuman improves writing quality. It does not promise to evade AI detectors, guarantee a human classification, or conceal authorship where disclosure is required.
+> **Responsible use:** BeHuman improves writing quality. It does not promise detector evasion or a guaranteed human classification.
 
 ## Project status
 
-The project is moving from bootstrap into application development. The web app is being built with Supabase Auth for accounts, Postgres for user data and Supabase Storage for private files. Pricing and billing are deferred. Read [AGENT.md](AGENT.md), [improvement.md](improvement.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before contributing.
+T-06 is under active development on `feat/T-06-web-app`. The app uses Neon for accounts, Postgres and private file storage, with Render as the hosting target. No Render services have been created or deployed. Read [AGENT.md](AGENT.md), [improvement.md](improvement.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before contributing.
 
-## Planned capabilities
+## Languages
 
-- Multilingual text analysis with explainable writing signals.
-- Language-aware rewriting with adjustable tone and formality.
-- Meaning, entity, number, and language-preservation checks.
-- Side-by-side diffs and transparent revision traces.
-- Eleven launch language targets: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian, Urdu, and **Afghanistan Dari**.
+Eleven launch targets: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian, Urdu, and **Afghanistan Dari**.
 
-**Dari support means Dari as used in Afghanistan (prs-AF / ISO 639-3 `prs`), not Iranian Persian/Farsi (fa-IR / commonly associated with `pes`).** Dari will have its own language/locale selection, evaluation fixtures, and Afghanistan Dari human review. We will not assume that Iranian Persian model performance or wording is suitable for Afghan Dari.
+**Afghanistan Dari** (`prs-AF` / ISO 639-3 `prs`) is distinct from Iranian Persian/Farsi (`fa-IR` / commonly associated `pes`). It has separate evaluation fixtures and Afghanistan Dari human review.
 
 ## Architecture
 
-- **Web:** Next.js 15, React, TypeScript and responsive CSS.
-- **NLP API:** Python, FastAPI, Hugging Face ecosystem.
-- **Data/auth/storage:** Supabase Auth, Postgres and private Storage are the chosen services. Hosted resources are not yet provisioned.
-- **Quality:** Vitest, pytest, Ruff, mypy, GitHub Actions.
-- **Pricing:** Deferred; no billing or subscriptions in the current build scope.
-- **Packaging:** Docker.
+- Web: Next.js 16, React 19 and TypeScript.
+- NLP API: Python 3.12 and FastAPI.
+- Accounts: Neon Managed Better Auth.
+- Database: Neon PostgreSQL through the Neon serverless driver.
+- Files: private Neon Object Storage bucket `behuman-user-files`, accessed only by the server.
+- Hosting: Render Blueprint with separate web and API services in Frankfurt.
+- Quality: Vitest, pytest, Ruff, mypy and GitHub Actions.
+- Pricing: deferred.
 
-## Web app quick start
+The dedicated Neon project `behuman` was created in AWS Frankfurt with PostgreSQL 17. Neon Auth and the private storage bucket are provisioned. The SQL migration is committed under `database/migrations/` but has not been applied to the hosted database. Credentials are not stored in GitHub.
 
-Requires Node.js 20+ and a Supabase project. Copy `apps/web/.env.example` to `apps/web/.env.local`, then set the Supabase project URL and anon key. Apply the SQL migration in `supabase/migrations/` to your Supabase project only after reviewing it.
+**Supabase is not part of BeHuman.** Do not connect to or modify any unrelated Supabase project.
+
+## Web quick start
+
+Requires Node.js 20.19+ and BeHuman Neon environment values. Copy `apps/web/.env.example` to `apps/web/.env.local`; set `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `DATABASE_URL` and the four `AWS_*` storage values. Apply `database/migrations/202612260001_initial_schema.sql` to the BeHuman Neon project after review.
 
 ```bash
 cd apps/web
@@ -37,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The web CI runs lint, typecheck, language-policy tests and a production build.
+Open http://localhost:3000.
 
 ## API quick start
 
@@ -49,28 +51,12 @@ python -m pip install -e ".[dev]"
 uvicorn behuman_api.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/health for the health endpoint.
+Open http://127.0.0.1:8000/health.
 
-Run checks from `services/api`:
+## Deployment
 
-```bash
-ruff check .
-ruff format --check .
-mypy src
-pytest
-python -m compileall -q src
-```
+The root `render.yaml` defines the intended Render web and API services. It is configuration only: no Render Blueprint has been created or approved, and no deployment has been triggered. Before deployment, configure the Neon database connection and branch-scoped storage credentials as Render environment variables. Generate `NEON_AUTH_COOKIE_SECRET` in Render; never commit it.
 
-Build the API container from the repository root:
+The Neon infrastructure policy is recorded in `neon.ts`. Do not run `neon deploy` or apply the SQL migration to the hosted project without owner approval.
 
-```bash
-docker build -t behuman-api -f services/api/Dockerfile services/api
-```
-
-## Research
-
-See [docs/RESEARCH.md](docs/RESEARCH.md) for open-source references and the proposed algorithm. BeHuman will implement its own pipeline and will not copy third-party code or model weights without verifying licenses and provenance.
-
-## Contributing
-
-Read [AGENT.md](AGENT.md) first. Use one task per branch and PR, Conventional Commits, and update the coordination Markdown files in place.
+See [docs/RESEARCH.md](docs/RESEARCH.md) for algorithm references. Read [AGENT.md](AGENT.md) before contributing.

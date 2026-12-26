@@ -3,28 +3,37 @@
 **Last updated:** 2026-12-26
 
 ## Snapshot
-T-01 bootstrap is complete and merged to `main` via [PR #1](https://github.com/mati-tech/behuman/pull/1). T-06 web application work is underway on `feat/T-06-web-app`.
+T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/behuman/pull/1). T-06 is underway on `feat/T-06-web-app`, tracked by [PR #2](https://github.com/mati-tech/behuman/pull/2).
 
-## Product decisions confirmed
-- **Accounts:** Supabase Auth.
-- **User data:** Supabase Postgres.
-- **File storage:** Supabase Storage, private by default.
-- **Pricing/billing:** Deferred; do not build pricing pages, subscriptions or payment integration now.
-- **Languages:** Eleven launch targets, including Afghanistan Dari (`prs-AF`) separately from Iranian Persian/Farsi (`fa-IR` / `pes`).
+## Confirmed infrastructure
+- GitHub: source control.
+- Render: hosting target; Blueprint prepared, but no services or deployments created.
+- Neon: dedicated project `behuman` (`round-snow-91647928`), AWS Frankfurt (`aws-eu-central-1`), PostgreSQL 17, default branch/database `main` / `behuman`.
+- Neon Managed Better Auth provisioned.
+- Private Neon Object Storage bucket `behuman-user-files` created.
+- Supabase is not used for BeHuman; the owner's unrelated Supabase project must remain untouched.
+- Pricing and billing remain deferred.
+- Eleven launch languages include Afghanistan Dari (`prs-AF`) separately from Iranian Persian/Farsi (`fa-IR` / `pes`).
 
-## What works
-- FastAPI `/health` endpoint, tests, Dockerfile and GitHub Actions CI.
-- Project architecture, operating guide, research notes and task backlog.
-- T-01 CI passed on the final PR head before merge.
+## Scaffolded
+- Responsive Next.js writing workspace and eleven-language selector.
+- Neon Auth server integration, email/password actions and auth proxy.
+- Server-side document persistence scoped by authenticated Neon user ID.
+- Private file upload endpoint using Neon S3-compatible Object Storage; 10 MB limit and server-side authorization.
+- Application schema migration in `database/migrations/` (not applied to hosted Neon).
+- Neon infrastructure policy in `neon.ts`; Render services in `render.yaml`.
+- FastAPI health endpoint, tests, Dockerfile and GitHub Actions.
 
-## In flight
-- **T-06:** Next.js web foundation, Supabase email/password sign-up and sign-in, email callback, private draft persistence, private file uploads, eleven-language selector and language policy tests are scaffolded.
-- CI now includes frontend lint, typecheck, unit tests and production build. These checks are pending the PR run; no local execution is claimed.
-- Supabase integration uses environment variables and a local SQL migration. No hosted project, credentials, production migration or deployment has been created.
-
-## Waiting / constraints
-- Supabase project URL and keys are needed to exercise real hosted Auth/Storage flows; scaffold safely with placeholders until configured.
-- Do not provision hosted infrastructure, deploy, or apply hosted migrations without a separate explicit go-ahead.
+## Validation / blockers
+- PR #2 remains open and unmerged.
+- Latest checked CI run `51959444062`: API job passed; web job failed loading ESLint config with `TypeError: nextVitals is not iterable`. This is being fixed in the Neon conversion.
+- Sign-up/sign-in, database persistence and private uploads have not yet been verified end-to-end.
+- Hosted database migration has not been applied.
+- Render Blueprint has not been created, approved or deployed.
 
 ## Next
-Run and fix the frontend CI checks, then complete accessibility and UI tests. Once the owner supplies Supabase project URL and anon key, verify real sign-up, sign-in, draft persistence and private file uploads. Keep the NLP API boundary replaceable while the rewrite pipeline is developed.
+1. Complete the Neon conversion and get all CI checks green.
+2. Apply the SQL migration to the BeHuman Neon branch only after owner approval.
+3. Create and review a Render Blueprint plan; do not approve or deploy without explicit approval.
+4. Configure Neon database and scoped storage credentials as Render secrets; verify auth, drafts and private uploads.
+5. Continue NLP pipeline and rewrite engine work as separate tasks.

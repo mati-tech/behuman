@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: behuman-web
+    runtime: node
+    region: frankfurt
+    plan: 1c-2g
+    rootDir: apps/web
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NEON_AUTH_BASE_URL
+        value: https://ep-rough-paper-bgxczm8t.neonauth.c-9.eu-central-1.aws.neon.tech/behuman/auth
+      - key: NEON_AUTH_COOKIE_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        value: https://br-noisy-butterfly-bgezj7v1.storage.c-9.eu-central-1.aws.neon.tech
+      - key: AWS_REGION
+        value: eu-central-1
+  - type: web
+    name: behuman-api
+    runtime: python
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: services/api
+    buildCommand: pip install .
+    startCommand: uvicorn behuman_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health

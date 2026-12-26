@@ -6,7 +6,15 @@
 - **Project idea:** An open-source writing-quality and multilingual rewriting platform inspired by the workflow of humanize.pro. Analyze and improve AI-assisted drafts while preserving meaning, factual details, author intent and language-specific naturalness.
 - **GitHub repo(s):** `mati-tech/behuman`
 - **Owner:** `mati-tech` (human owner; approval required for gated actions)
-- **Stack:** Next.js + TypeScript web application; Python + FastAPI NLP service; Supabase Postgres, Auth and Storage for accounts and user documents; Docker; GitHub Actions.
+- **Stack:** Next.js + TypeScript web application; Python + FastAPI NLP service; Neon Postgres, Managed Better Auth and private Neon Object Storage for accounts and user documents; Render for hosting; Docker; GitHub Actions.
+
+## Confirmed infrastructure decisions
+- Source control: GitHub repository `mati-tech/behuman`.
+- Hosting: Render. The repository contains a `render.yaml` Blueprint; creating or deploying Render resources still requires owner approval.
+- Database and accounts: dedicated Neon project `behuman` (PostgreSQL 17, AWS Frankfurt / `aws-eu-central-1`), using Neon Managed Better Auth and Postgres.
+- File storage: private Neon Object Storage bucket `behuman-user-files`.
+- Supabase is explicitly not used for BeHuman. Do not connect to or modify the owner's unrelated Supabase project.
+- Never commit credentials. Set database and storage credentials in Render environment variables; keep browser code free of server secrets.
 
 ## §1 Mission
 Build a trustworthy, multilingual writing assistant for eleven launch languages. Success means users can understand writing-quality signals, request controlled revisions, compare before/after text, and trust that key facts and meaning are preserved. Never promise detector evasion or a guaranteed detector classification.
@@ -106,8 +114,8 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 
 ### T-06 — Web application MVP
 - **Status:** In progress · agent-gpt-6 · 2026-12-26
-- **Description:** Create the Next.js workspace with editor, language selection, tone controls, diff and transparent processing trace; integrate Supabase Auth, Postgres and private Storage for accounts and saved documents.
-- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests; Supabase Auth flows and user-scoped persistence/storage policies are implemented and tested. Pricing and billing are explicitly deferred.
+- **Description:** Create the Next.js workspace with editor, language selection, tone controls, diff and transparent processing trace; integrate Neon Managed Auth, Postgres and private Object Storage for accounts and saved documents; prepare Render hosting.
+- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests; Neon Auth flows, server-side user-scoped persistence and private object uploads are implemented and tested. Pricing and billing are explicitly deferred.
 
 ### T-07 — Evaluation harness and model selection
 - **Status:** Planned

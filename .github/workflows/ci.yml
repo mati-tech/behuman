@@ -1,13 +1,10 @@
 name: CI
-
 on:
   pull_request:
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   api:
     runs-on: ubuntu-latest
@@ -21,19 +18,12 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: services/api/pyproject.toml
-      - name: Install dependencies
-        run: python -m pip install -e ".[dev]"
-      - name: Lint
-        run: ruff check .
-      - name: Format check
-        run: ruff format --check .
-      - name: Typecheck
-        run: mypy src
-      - name: Tests
-        run: pytest
-      - name: Build check
-        run: python -m compileall -q src
-
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest
+      - run: python -m compileall -q src
   web:
     runs-on: ubuntu-latest
     defaults:
@@ -43,17 +33,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Install dependencies
-        run: npm install
-      - name: Lint
-        run: npm run lint
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Tests
-        run: npm test
-      - name: Build
-        run: npm run build
+          node-version: "22"
+      - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: public-anon-key-for-build-only
+          NEON_AUTH_BASE_URL: https://example.neon.tech/behuman/auth
+          NEON_AUTH_COOKIE_SECRET: ci-only-cookie-secret-at-least-32-characters
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/behuman
+          AWS_ACCESS_KEY_ID: ci-storage-key
+          AWS_SECRET_ACCESS_KEY: ci-storage-secret
+          AWS_ENDPOINT_URL_S3: https://example.neon.tech/storage
+          AWS_REGION: eu-central-1
