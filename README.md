@@ -6,7 +6,7 @@ BeHuman is an open-source, multilingual writing-quality platform. It analyzes te
 
 ## Project status
 
-The project is in its bootstrap phase. Read [AGENT.md](AGENT.md), [improvement.md](improvement.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before contributing.
+The project is moving from bootstrap into application development. The web app is being built with Supabase Auth for accounts, Postgres for user data and Supabase Storage for private files. Pricing and billing are deferred. Read [AGENT.md](AGENT.md), [improvement.md](improvement.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before contributing.
 
 ## Planned capabilities
 
@@ -22,8 +22,9 @@ The project is in its bootstrap phase. Read [AGENT.md](AGENT.md), [improvement.m
 
 - **Web:** Next.js, TypeScript, Tailwind CSS (planned).
 - **NLP API:** Python, FastAPI, Hugging Face ecosystem.
-- **Data/auth:** Supabase Postgres/Auth when persistence is needed; no hosted resources are provisioned.
+- **Data/auth/storage:** Supabase Auth, Postgres and private Storage are the chosen services. Hosted resources are not yet provisioned.
 - **Quality:** Vitest, pytest, Ruff, mypy, GitHub Actions.
+- **Pricing:** Deferred; no billing or subscriptions in the current build scope.
 - **Packaging:** Docker.
 
 ## API quick start
