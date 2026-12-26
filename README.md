@@ -14,7 +14,9 @@ The project is in its bootstrap phase. Read [AGENT.md](AGENT.md), [improvement.m
 - Language-aware rewriting with adjustable tone and formality.
 - Meaning, entity, number, and language-preservation checks.
 - Side-by-side diffs and transparent revision traces.
-- Evaluation across ten launch languages: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu.
+- Eleven launch language targets: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian, Urdu, and **Afghanistan Dari**.
+
+**Dari support means Dari as used in Afghanistan (prs-AF / ISO 639-3 `prs`), not Iranian Persian/Farsi (fa-IR / commonly associated with `pes`).** Dari will have its own language/locale selection, evaluation fixtures, and Afghanistan Dari human review. We will not assume that Iranian Persian model performance or wording is suitable for Afghan Dari.
 
 ## Architecture
 
