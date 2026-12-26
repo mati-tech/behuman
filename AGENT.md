@@ -9,9 +9,9 @@
 - **Stack:** Next.js + TypeScript web application; Python + FastAPI NLP service; Supabase Postgres/Auth when persistence/auth is introduced; Docker; GitHub Actions.
 
 ## §1 Mission
-Build a trustworthy, multilingual writing assistant for ten launch languages. Success means users can understand writing-quality signals, request controlled revisions, compare before/after text, and trust that key facts and meaning are preserved. Never promise detector evasion or a guaranteed detector classification.
+Build a trustworthy, multilingual writing assistant for eleven launch languages. Success means users can understand writing-quality signals, request controlled revisions, compare before/after text, and trust that key facts and meaning are preserved. Never promise detector evasion or a guaranteed detector classification.
 
-Launch languages (initial scope, based on 2026 total-speaker estimates): English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es), Standard Arabic (ar), French (fr), Bengali (bn), Portuguese (pt), Indonesian (id), Urdu (ur). Track regional variants, script and locale explicitly; language ranking is a prioritization input, not a quality claim.
+Launch languages (initial scope, based on 2026 total-speaker estimates plus the owner's explicit Afghanistan Dari requirement): English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es), Standard Arabic (ar), French (fr), Bengali (bn), Portuguese (pt), Indonesian (id), Urdu (ur), and **Dari as used in Afghanistan (prs-AF / ISO 639-3: prs)**. Treat Afghan Dari as a distinct supported locale/language target; do not silently substitute Iranian Persian/Farsi (commonly tagged fa-IR / pes). Preserve Dari vocabulary, spelling conventions and usage, and evaluate it with Afghanistan-based Dari reviewers. Track regional variants, script and locale explicitly; language ranking is a prioritization input, not a quality claim.
 
 ## §2 Current state
 | Area | Status | Key files |
@@ -37,7 +37,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates): English
 Input validation → language detection / user override → document structure analysis → paragraph and sentence segmentation → candidate rewrite generation → semantic/factual validation → fluency/readability evaluation → ranked candidate + explanation + diff. Preserve named entities, numbers, dates, quotations, links, negation, modality and technical terms. Provide a no-op / refusal path when confidence is insufficient.
 
 ### Model strategy
-Start with deterministic, testable pipeline contracts and baseline rules. Benchmark mT5 and other openly licensed multilingual text-to-text models; evaluate language-specific checkpoints before selecting production models. Model cards, dataset licenses, provenance, inference cost and language quality must be reviewed before adoption. Keep provider/model adapters replaceable. Do not use translation round-trips as a default rewrite strategy because they can distort meaning.
+Start with deterministic, testable pipeline contracts and baseline rules. Benchmark mT5 and other openly licensed multilingual text-to-text models; evaluate language-specific checkpoints before selecting production models. Model cards, dataset licenses, provenance, inference cost and language quality must be reviewed before adoption. Keep provider/model adapters replaceable. Do not use translation round-trips as a default rewrite strategy because they can distort meaning. For Dari, explicitly test Afghanistan Dari rather than treating Iranian Persian performance as a proxy.
 
 ### Data model (future)
 Users, documents, rewrite_runs, rewrite_candidates, evaluations, consent/settings. Minimize retention; default to no training use of user text. Persistence and account features are not part of the bootstrap MVP.
@@ -86,13 +86,13 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 
 ### T-02 — Multilingual benchmark and language policy
 - **Status:** Planned
-- **Description:** Define evaluation corpus policy, locale/script matrix, human-review rubric and baseline metrics for all ten languages.
-- **Accept:** Versioned language matrix and evaluation protocol; licensed/consented data sources documented; no private data; per-language quality reporting.
+- **Description:** Define evaluation corpus policy, locale/script matrix, human-review rubric and baseline metrics for all eleven launch languages, including Afghanistan Dari (prs-AF) separately from Iranian Persian (fa-IR).
+- **Accept:** Versioned language matrix and evaluation protocol; licensed/consented data sources documented; no private data; per-language quality reporting; Afghan Dari evaluated by Afghanistan Dari reviewers.
 
 ### T-03 — NLP pipeline contracts and language identification
 - **Status:** Planned
 - **Description:** Implement request/response schemas, language detection with explicit override, segmentation and structure analysis.
-- **Accept:** Unit tests cover all ten language codes, short inputs, mixed language and unsupported languages; API documents confidence and uncertainty.
+- **Accept:** Unit tests cover all eleven launch language targets and relevant locale/script distinctions, short inputs, mixed language and unsupported languages; API documents confidence and uncertainty.
 
 ### T-04 — Faithful rewrite engine baseline
 - **Status:** Planned
