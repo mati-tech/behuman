@@ -3,12 +3,18 @@
 from fastapi import FastAPI
 
 from behuman_api.analysis import analyze_text
-from behuman_api.schemas import AnalysisRequest, AnalysisResponse
+from behuman_api.rewrite import rewrite_text
+from behuman_api.schemas import (
+    AnalysisRequest,
+    AnalysisResponse,
+    RewriteRequest,
+    RewriteResponse,
+)
 
 app = FastAPI(
     title="BeHuman API",
     description="Multilingual writing-quality and faithful rewriting API.",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 
@@ -22,3 +28,9 @@ async def health() -> dict[str, str]:
 async def analyze(request: AnalysisRequest) -> AnalysisResponse:
     """Analyze language and document structure without modifying source text."""
     return analyze_text(request)
+
+
+@app.post("/v1/rewrite", response_model=RewriteResponse, tags=["rewrite"])
+async def rewrite(request: RewriteRequest) -> RewriteResponse:
+    """Return a conservative, deterministic rewrite candidate or a safe no-op."""
+    return rewrite_text(request)

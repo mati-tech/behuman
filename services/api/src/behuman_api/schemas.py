@@ -1,10 +1,11 @@
-"""Stable API contracts for text analysis."""
+"""Stable API contracts for text analysis and rewriting."""
 
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 LanguageCode = Literal["en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "id", "ur", "prs-AF"]
+RewriteStyle = Literal["neutral", "clear", "concise", "formal", "friendly"]
 
 LANGUAGE_LABELS: dict[str, str] = {
     "en": "English",
@@ -61,4 +62,44 @@ class AnalysisResponse(BaseModel):
     api_version: Literal["v1"] = "v1"
     language: LanguageAnalysis
     structure: StructureAnalysis
+    warnings: list[str] = Field(default_factory=list)
+
+
+class RewriteRequest(BaseModel):
+    """Explicitly scoped input for deterministic rewriting."""
+
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=20_000)
+    language: LanguageCode
+    style: RewriteStyle = "neutral"
+
+
+class RewriteTraceEvent(BaseModel):
+    """A transparent record of one applied deterministic rule."""
+
+    rule_id: str
+    description: str
+    replacements: int
+
+
+class PreservationReport(BaseModel):
+    """Checks that the baseline can perform deterministically."""
+
+    protected_spans_preserved: bool
+    language_scope_respected: bool
+    no_external_generation: Literal[True] = True
+
+
+class RewriteResponse(BaseModel):
+    """Versioned rewrite result, including safe fallback metadata."""
+
+    api_version: Literal["v1"] = "v1"
+    language: LanguageCode
+    style: RewriteStyle
+    original_text: str
+    rewritten_text: str
+    changed: bool
+    status: Literal["rewritten", "unchanged", "unsupported_language"]
+    trace: list[RewriteTraceEvent] = Field(default_factory=list)
+    preservation: PreservationReport
     warnings: list[str] = Field(default_factory=list)
