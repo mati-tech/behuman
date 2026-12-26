@@ -1,6 +1,9 @@
 """BeHuman NLP API entry point."""
 
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from behuman_api.analysis import analyze_text
 from behuman_api.rewrite import rewrite_text
@@ -16,6 +19,26 @@ app = FastAPI(
     description="Multilingual writing-quality and faithful rewriting API.",
     version="0.3.0",
 )
+
+
+def _cors_origins() -> list[str]:
+    """Read allowed browser origins from the environment (comma-separated).
+
+    Defaults to no cross-origin access, so the service stays locked down until
+    a deployment explicitly sets BEHUMAN_CORS_ORIGINS (e.g. the web app origin).
+    """
+    raw = os.getenv("BEHUMAN_CORS_ORIGINS", "")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+_origins = _cors_origins()
+if _origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_origins,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
 
 
 @app.get("/health", tags=["operations"])
