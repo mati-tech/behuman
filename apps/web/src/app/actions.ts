@@ -34,10 +34,13 @@ export async function signOut() {
   redirect("/");
 }
 
-export async function saveDocument(formData: FormData) {
+export async function saveDocument(formData: FormData): Promise<string> {
   const title = String(formData.get("title") ?? "Untitled").trim().slice(0, 120) || "Untitled";
   const content = String(formData.get("content") ?? "");
+  const language = String(formData.get("language") ?? "en");
   const id = String(formData.get("id") ?? "");
+  const supportedLanguages = ["en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "id", "ur", "prs-AF"];
+  if (!supportedLanguages.includes(language)) throw new Error("Unsupported language.");
   if (content.length > 100_000) throw new Error("Document is too large (100,000 character limit).");
 
   const supabase = await createClient();
@@ -45,12 +48,17 @@ export async function saveDocument(formData: FormData) {
   if (userError || !user) throw new Error("Please sign in again.");
 
   if (id) {
-    const { error } = await supabase.from("documents").update({ title, content, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
-    if (error) throw new Error("Could not save document.");
-  } else {
-    const { error } = await supabase.from("documents").insert({ user_id: user.id, title, content });
-    if (error) throw new Error("Could not save document.");
+    const { data, error } = await supabase.from("documents")
+      .update({ title, content, language, updated_at: new Date().toISOString() })
+      .eq("id", id).eq("user_id", user.id).select("id").single();
+    if (error || !data) throw new Error("Could not save document.");
+    revalidatePath("/");
+    return data.id;
   }
 
+  const { data, error } = await supabase.from("documents")
+    .insert({ user_id: user.id, title, content, language }).select("id").single();
+  if (error || !data) throw new Error("Could not save document.");
   revalidatePath("/");
+  return data.id;
 }
