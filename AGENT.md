@@ -6,7 +6,7 @@
 - **Project idea:** An open-source writing-quality and multilingual rewriting platform inspired by the workflow of humanize.pro. Analyze and improve AI-assisted drafts while preserving meaning, factual details, author intent and language-specific naturalness.
 - **GitHub repo(s):** `mati-tech/behuman`
 - **Owner:** `mati-tech` (human owner; approval required for gated actions)
-- **Stack:** Next.js + TypeScript web application; Python + FastAPI NLP service; Supabase Postgres/Auth when persistence/auth is introduced; Docker; GitHub Actions.
+- **Stack:** Next.js + TypeScript web application; Python + FastAPI NLP service; Supabase Postgres, Auth and Storage for accounts and user documents; Docker; GitHub Actions.
 
 ## §1 Mission
 Build a trustworthy, multilingual writing assistant for eleven launch languages. Success means users can understand writing-quality signals, request controlled revisions, compare before/after text, and trust that key facts and meaning are preserved. Never promise detector evasion or a guaranteed detector classification.
@@ -19,8 +19,8 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 | Repository bootstrap | 🟢 | README.md, AGENT.md |
 | API skeleton | 🟢 | services/api/src/behuman_api/main.py |
 | NLP pipeline | ❌ | planned under services/api/src/behuman_api |
-| Web application | ❌ | planned under apps/web |
-| Persistence/auth | ❌ | planned; Supabase not provisioned |
+| Web application | 🟡 | apps/web (in progress) |
+| Persistence/auth | 🟡 | Supabase Postgres/Auth/Storage selected; integration in progress |
 | CI and tests | 🟢 | .github/workflows/ci.yml, services/api/tests |
 | Research | 🟡 | docs/RESEARCH.md |
 
@@ -28,7 +28,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 ### Chosen stack
 - **Web:** Next.js + TypeScript + Tailwind CSS.
 - **API / NLP:** Python 3.12+, FastAPI, Pydantic; Hugging Face Transformers for experiments; Pytest, Ruff and mypy.
-- **Data/auth:** Supabase (Postgres/Auth) only when a real persistence or identity requirement exists. No hosted project or migration is provisioned.
+- **Data/auth/storage:** Supabase Postgres, Auth and Storage are the selected services for user accounts and saved documents. Build against environment-configured Supabase clients and local-safe migrations; no hosted project, secrets or production migration is provisioned yet.
 - **Delivery:** Docker and GitHub Actions. Keep local development possible without paid credentials.
 - **Why split ecosystems:** UI/product work benefits from the mainstream TypeScript web stack; multilingual NLP research, model tooling and evaluation are substantially better supported in Python. API boundary is typed HTTP/JSON.
 - **Alternatives rejected:** (1) all-Next.js/TypeScript: simpler initially, but weakens access to the Python NLP/model ecosystem; (2) all-Python Django: viable, but sacrifices the Next.js frontend ecosystem and clear typed API boundary. Do not revisit without owner sign-off.
@@ -39,8 +39,8 @@ Input validation → language detection / user override → document structure a
 ### Model strategy
 Start with deterministic, testable pipeline contracts and baseline rules. Benchmark mT5 and other openly licensed multilingual text-to-text models; evaluate language-specific checkpoints before selecting production models. Model cards, dataset licenses, provenance, inference cost and language quality must be reviewed before adoption. Keep provider/model adapters replaceable. Do not use translation round-trips as a default rewrite strategy because they can distort meaning. For Dari, explicitly test Afghanistan Dari rather than treating Iranian Persian performance as a proxy.
 
-### Data model (future)
-Users, documents, rewrite_runs, rewrite_candidates, evaluations, consent/settings. Minimize retention; default to no training use of user text. Persistence and account features are not part of the bootstrap MVP.
+### Data model
+Supabase Auth owns identities. Postgres stores user profiles, documents, rewrite_runs, rewrite_candidates, evaluations and consent/settings with user-scoped Row Level Security. Supabase Storage holds user-uploaded files in private buckets with per-user access policies. Minimize retention; default to no training use of user text.
 
 ## §4 Setup & commands
 API (Python 3.12+):
@@ -55,7 +55,7 @@ API (Python 3.12+):
 
 Root:
 - CI: GitHub Actions runs API lint, typecheck, tests and compile check on pull requests and pushes to main.
-- Web app commands will be added when the app is scaffolded.
+- Web: `cd apps/web && npm install && npm run dev`; checks: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
 - Copy `.env.example` to `.env` only for local development; never commit secrets.
 
 ## §5 Conventions
@@ -105,9 +105,9 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Accept:** Regression suite covers named entities, numbers, dates, quotations, negation, modality and technical vocabulary; unsafe candidates are rejected or flagged.
 
 ### T-06 — Web application MVP
-- **Status:** Planned
-- **Description:** Create Next.js workspace with editor, language selection, tone controls, diff and transparent processing trace.
-- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests.
+- **Status:** In progress · agent-gpt-6 · 2026-12-26
+- **Description:** Create the Next.js workspace with editor, language selection, tone controls, diff and transparent processing trace; integrate Supabase Auth, Postgres and private Storage for accounts and saved documents.
+- **Accept:** Responsive UI, accessibility checks, API integration, error/loading states and component tests; Supabase Auth flows and user-scoped persistence/storage policies are implemented and tested. Pricing and billing are explicitly deferred.
 
 ### T-07 — Evaluation harness and model selection
 - **Status:** Planned
