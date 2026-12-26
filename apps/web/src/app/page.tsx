@@ -30,6 +30,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     );
   }
 
-  const { data } = await supabase.from("documents").select("id,title,content,updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(50);
-  return <main className="app-shell"><header className="topbar"><a className="brand" href="/"><span className="brand-mark">b.</span> behuman</a><div className="account"><span>{user.email}</span><form action={signOut}><button className="signout-button">Sign out</button></form></div></header><Editor documents={data ?? []} /></main>;
+  const { data } = await supabase.from("documents").select("id,title,content,language,updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(50);
+  return <main className="app-shell"><header className="topbar"><a className="brand" href="/"><span className="brand-mark">b.</span> behuman</a><div className="account"><span>{user.email}</span><form action={signOut}><button className="signout-button">Sign out</button></form></div></header><Editor documents={data ?? []} userId={user.id} /></main>;
 }
