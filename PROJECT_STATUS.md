@@ -3,22 +3,27 @@
 **Last updated:** 2026-12-26
 
 ## Snapshot
-T-01 repository bootstrap is complete and merged into `main` via [PR #1](https://github.com/mati-tech/behuman/pull/1) (squash merge `d9c64cb3a78de85fa57a8c7dd1ee47349ce57c34`). The PR head's latest GitHub Actions CI run passed before merge.
+T-01 bootstrap is complete and merged to `main` via [PR #1](https://github.com/mati-tech/behuman/pull/1). T-06 web application work is underway on `feat/T-06-web-app`.
+
+## Product decisions confirmed
+- **Accounts:** Supabase Auth.
+- **User data:** Supabase Postgres.
+- **File storage:** Supabase Storage, private by default.
+- **Pricing/billing:** Deferred; do not build pricing pages, subscriptions or payment integration now.
+- **Languages:** Eleven launch targets, including Afghanistan Dari (`prs-AF`) separately from Iranian Persian/Farsi (`fa-IR` / `pes`).
 
 ## What works
-- Filled `masterplan.md`, mission, stack decision, collaboration rules, eight-task backlog and research shortlist are documented.
-- Minimal FastAPI `/health` endpoint is implemented.
-- GitHub Actions CI passed on the final PR head: Ruff lint, Ruff format, mypy, pytest and Python compile check.
-- A local smoke test of the health endpoint also passed (1 test).
-- Eleven launch targets are specified. Afghanistan Dari (`prs-AF`, ISO 639-3 `prs`) is an additional target and is explicitly distinct from Iranian Persian/Farsi (`fa-IR` / `pes`).
+- FastAPI `/health` endpoint, tests, Dockerfile and GitHub Actions CI.
+- Project architecture, operating guide, research notes and task backlog.
+- T-01 CI passed on the final PR head before merge.
 
 ## In flight
-- No implementation task is currently in progress.
-- **T-02:** Multilingual benchmark and language policy is next. Include Afghanistan Dari-specific fixtures and Afghanistan-based reviewer criteria.
+- **T-06:** Next.js web app foundation and Supabase integration. Implement a useful editor workflow first; pricing is out of scope.
+- Supabase integration will use environment variables and local-safe migrations. No hosted project, credentials, production migration or deployment has been created.
 
-## Blocked on owner
-- Confirm product direction for account creation, storage and pricing before those features are implemented.
-- Explicit approval required before hosted infrastructure, paid services, deployments, secrets, or production data operations.
+## Waiting / constraints
+- Supabase project URL and keys are needed to exercise real hosted Auth/Storage flows; scaffold safely with placeholders until configured.
+- Do not provision hosted infrastructure, deploy, or apply hosted migrations without a separate explicit go-ahead.
 
 ## Next
-Start T-02 on its own branch: define the locale/script matrix, evaluation corpus policy, human-review rubric and baseline metrics for all eleven launch languages. Do not select a production model until per-language evaluation requirements are clear.
+Build the editor and language selector, then wire account sign-in and private document storage through Supabase. Keep the NLP API boundary replaceable while the rewrite pipeline is developed.
