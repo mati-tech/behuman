@@ -26,7 +26,7 @@ T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/b
 
 ## Validation / blockers
 - PR #2 remains open and unmerged.
-- Latest CI run `51961575442` passed on current PR head `54ee74bb035b615e2772811398577a38305a1c80`: API lint/format/typecheck/tests passed; web lint/typecheck/language tests and production build passed.
+- Latest CI run [`51963295965`](https://github.com/mati-tech/behuman/actions/runs/51963295965) passed on current PR head `ef8ad358162f323cc70b83f02de401dc33172287`: API lint/format/typecheck/tests/compile checks passed; web lint/typecheck/language tests and production build passed.
 - Sign-up/sign-in, session restoration, database persistence and private uploads have not yet been verified end-to-end.
 - Neon Auth currently has no trusted production origins; localhost is allowed. Email/password is enabled but email verification is disabled. Add the Render origin and configure production SMTP/verification before public launch.
 - Hosted database migration has not been applied.
