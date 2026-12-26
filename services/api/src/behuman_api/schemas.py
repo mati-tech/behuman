@@ -37,9 +37,7 @@ class LanguageAnalysis(BaseModel):
     requested_language: LanguageCode | None
     label: str | None
     confidence: float = Field(ge=0, le=1)
-    method: Literal[
-        "explicit_override", "script_heuristic", "lexical_heuristic", "ambiguous"
-    ]
+    method: Literal["explicit_override", "script_heuristic", "lexical_heuristic", "ambiguous"]
     needs_review: bool
     mixed_script: bool
     candidates: list[str] = Field(default_factory=list)
