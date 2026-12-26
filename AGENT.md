@@ -119,3 +119,8 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Status:** Planned
 - **Description:** Decide on opt-in persistence, auth, retention and deployable environments.
 - **Accept:** Threat/privacy review, explicit consent model, secret handling, documented owner approvals for hosted infrastructure or spend.
+
+### T-09 — Public try-before-signup funnel and API wiring
+- **Status:** In progress · agent · 2026-12-26
+- **Description:** Public landing page where visitors paste text and humanize it once for free without an account; after the free try a sign-up wall appears. Wire the landing try box and the authenticated editor to the NLP API (`/v1/analyze`, `/v1/rewrite`) via a server-side proxy action. Pro is referenced as a later/free-account upsell only; no billing is built (pricing deferred per §6/masterplan).
+- **Accept:** Visitors can run one free humanize; the gate appears afterward and links to free sign-up; signed-in users rewrite from the editor and can apply results; API URL stays server-side (`BEHUMAN_API_URL`); no detector-evasion claims; web lint, typecheck, tests and build pass; CI green.
