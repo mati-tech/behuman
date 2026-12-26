@@ -34,9 +34,7 @@ def _script_counts(text: str) -> Counter[str]:
     return counts
 
 
-def identify_language(
-    text: str, override: LanguageCode | None = None
-) -> LanguageAnalysis:
+def identify_language(text: str, override: LanguageCode | None = None) -> LanguageAnalysis:
     """Identify obvious script/lexical cases and abstain on ambiguous samples."""
     counts = _script_counts(text)
     active = {script for script, count in counts.items() if count > 0}
@@ -57,9 +55,7 @@ def identify_language(
             ),
         )
     if not text.strip() or sum(counts.values()) < 3:
-        return _abstain(
-            mixed, "Sample is empty or too short for reliable language identification."
-        )
+        return _abstain(mixed, "Sample is empty or too short for reliable language identification.")
     if "Japanese" in active:
         return _abstain(
             mixed,
@@ -67,17 +63,26 @@ def identify_language(
         )
     if active == {"Han"}:
         return _identified(
-            "zh", 0.78, "script_heuristic", mixed,
+            "zh",
+            0.78,
+            "script_heuristic",
+            mixed,
             "Han script suggests Chinese; script alone cannot determine locale or variant.",
         )
     if active == {"Devanagari"}:
         return _identified(
-            "hi", 0.72, "script_heuristic", mixed,
+            "hi",
+            0.72,
+            "script_heuristic",
+            mixed,
             "Devanagari suggests Hindi, but other languages also use this script.",
         )
     if active == {"Bengali"}:
         return _identified(
-            "bn", 0.78, "script_heuristic", mixed,
+            "bn",
+            0.78,
+            "script_heuristic",
+            mixed,
             "Bengali script suggests Bengali; regional variety is not inferred.",
         )
     if "Arabic" in active:
@@ -96,17 +101,15 @@ def identify_language(
             ),
         )
     if active == {"Latin"}:
-        words = {
-            word.strip(".,!?;:()[]{}'").lower()
-            for word in text.split()
-        }
-        scores = {
-            code: len(words & hints) for code, hints in _LATIN_HINTS.items()
-        }
+        words = {word.strip(".,!?;:()[]{}'").lower() for word in text.split()}
+        scores = {code: len(words & hints) for code, hints in _LATIN_HINTS.items()}
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
         if ranked[0][1] >= 2 and ranked[0][1] > ranked[1][1]:
             return _identified(
-                ranked[0][0], 0.58, "lexical_heuristic", mixed,
+                ranked[0][0],
+                0.58,
+                "lexical_heuristic",
+                mixed,
                 "Preliminary stopword heuristic only; confirm language and locale.",
             )
         return _abstain(

@@ -10,11 +10,7 @@ _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?。！？؟۔])\s+")
 
 def analyze_text(request: AnalysisRequest) -> AnalysisResponse:
     """Return conservative language metadata and simple structure counts."""
-    paragraphs = [
-        part.strip()
-        for part in re.split(r"\n\s*\n", request.text)
-        if part.strip()
-    ]
+    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", request.text) if part.strip()]
     sentences = [
         sentence.strip()
         for paragraph in paragraphs
