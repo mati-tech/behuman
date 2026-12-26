@@ -8,14 +8,16 @@
 - T-02 multilingual evaluation protocol merged via PR #6.
 - T-03 conservative analysis API merged via PR #5.
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
-- The FastAPI service is deployed live on Render at https://behuman-api.onrender.com (interactive docs at `/docs`). The Next.js web app is not deployed.
+- Both services are deployed live on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com (interactive docs at `/docs`).
 
 ## Infrastructure
-- Dedicated Neon project `behuman` exists in AWS Frankfurt (PostgreSQL 17).
-- Neon Managed Better Auth is provisioned; private Object Storage bucket `behuman-user-files` exists.
-- Hosted SQL migration has not been applied.
-- Render service `behuman-api` (Python, Frankfurt, free plan, auto-deploy on `main`) is live at https://behuman-api.onrender.com; it is stateless and uses no secrets or database. Note: free-plan services sleep after inactivity and cold-start on the next request.
-- The `behuman-web` service is not yet created; it requires `DATABASE_URL`, `AWS_*` storage keys and an owner-approved Neon migration before it can run.
+- Dedicated Neon project `behuman` exists in AWS Frankfurt (PostgreSQL 17), org `org-dry-firefly-39929896`, project id `round-snow-91647928`, default branch `br-noisy-butterfly-bgezj7v1`.
+- Neon Managed Better Auth is provisioned (email/password sign-up enabled; email verification off); private Object Storage bucket `behuman-user-files` exists.
+- The initial schema migration has been applied to the hosted database: `public.documents` and `public.user_files` with their indexes.
+- Render service `behuman-web` (Node, Frankfurt, free plan, auto-deploy on `main`) is live with `DATABASE_URL`, `NEON_AUTH_*` and `AWS_*` env vars set; storage credentials were issued via a scoped Neon credential.
+- Render service `behuman-api` (Python, Frankfurt, free plan, auto-deploy on `main`) is live at https://behuman-api.onrender.com; it is stateless and uses no secrets or database.
+- `https://behuman-web.onrender.com` is registered as a Neon Auth trusted origin.
+- Note: free-plan services sleep after inactivity and cold-start (~30-60s) on the next request.
 - Optional CORS for the API is configurable via `BEHUMAN_CORS_ORIGINS`; it is unset (locked down) by default.
 - BeHuman does not use Supabase; the owner's unrelated Supabase project remains untouched.
 
@@ -27,11 +29,11 @@
 
 ## Validation gaps
 - T-04 is intentionally English-only and rule-based; it is not a general paraphraser or production humanizer.
-- Neon auth, persistence and private uploads require end-to-end verification after an owner-approved migration and secure environment setup.
-- Neon Auth production trusted origins and SMTP/email verification need configuration before public launch.
-- The web UI is not yet live; only the API is deployed.
+- End-to-end auth, persistence and upload flows are deployed but need a manual smoke test in the browser (sign up, save a document, upload a file).
+- Email verification is off and a shared Neon Auth email sender is in use; configure a production SMTP provider and enable verification before a real public launch.
+- The web and API are not yet wired to each other (the editor does not call `/v1/analyze` or `/v1/rewrite` yet); `BEHUMAN_CORS_ORIGINS` is still unset.
 
 ## Next
-1. Build T-05 semantic/factual preservation evaluator with broader regression coverage.
-2. Deploy the Next.js web app: apply the owner-approved Neon migration, set `DATABASE_URL` and `AWS_*` secrets in Render, then create `behuman-web` and verify auth and persistence end-to-end.
-3. Set `BEHUMAN_CORS_ORIGINS` on `behuman-api` to the web origin once the web app is live.
+1. Smoke-test the live web app: sign up, create/save a document, upload a file.
+2. Build T-05 semantic/factual preservation evaluator with broader regression coverage.
+3. Wire the web editor to the API (`/v1/analyze`, `/v1/rewrite`) and set `BEHUMAN_CORS_ORIGINS=https://behuman-web.onrender.com` on `behuman-api`.

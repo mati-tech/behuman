@@ -27,10 +27,10 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Repository bootstrap | 🟢 Complete | README.md, AGENT.md |
 | NLP analysis API | 🟢 Merged (T-03 / PR #5) | services/api/src/behuman_api |
 | Rewrite engine | 🟢 Baseline merged (T-04 / PR #7) | services/api/src/behuman_api/rewrite.py |
-| Web application | 🟢 Merged (T-06 / PR #2); not deployed | apps/web |
-| Persistence/auth | 🟡 Scaffolded; hosted end-to-end verification pending | apps/web, database/migrations |
+| Web application | 🟢 Merged (T-06 / PR #2); deployed to Render | apps/web |
+| Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired; browser smoke test pending | apps/web, database/migrations |
 | Multilingual evaluation | 🟢 Protocol merged (T-02 / PR #6) | docs/EVALUATION_PROTOCOL.md |
-| Deployment | 🟡 API live on Render (https://behuman-api.onrender.com); web app not deployed | render.yaml |
+| Deployment | 🟢 Web (https://behuman-web.onrender.com) and API (https://behuman-api.onrender.com) live on Render | render.yaml |
 | CI and tests | 🟢 | .github/workflows/ci.yml |
 
 ## §3 Architecture
