@@ -18,6 +18,9 @@ _LATIN_HINTS: dict[LanguageCode, set[str]] = {
 def _script_counts(text: str) -> Counter[str]:
     counts: Counter[str] = Counter()
     for char in text:
+        # Unicode punctuation must not be mistaken for a second writing system.
+        if unicodedata.category(char).startswith("P"):
+            continue
         name = unicodedata.name(char, "")
         for marker, script in (
             ("LATIN", "Latin"),
