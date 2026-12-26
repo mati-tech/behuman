@@ -50,9 +50,13 @@ def _rewrite_unprotected(text: str, style: str) -> tuple[str, int]:
     if rule is None:
         return text, 0
     pattern, replacement, _ = rule
+
+    def _replace(match: re.Match[str]) -> str:
+        return _match_case(match.group(0), replacement)
+
     rewritten, count = re.subn(
         pattern,
-        lambda match: _match_case(match.group(0), replacement),
+        _replace,
         text,
         flags=re.IGNORECASE,
     )
