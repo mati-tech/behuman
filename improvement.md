@@ -37,13 +37,18 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Fix idea:** Avoid logging raw text, minimize retention, document deletion, and require explicit opt-in before any training use.
 - **Status:** Open
 
-## IMP-006 — Hosted auth, database and storage flows need end-to-end verification
-- **Severity:** High
-- **Where:** T-06 Neon integration and Render deployment
-- **Finding:** Neon Auth and the private bucket are provisioned, but the application integration, database migration and Render environment are not yet exercised end-to-end.
-- **Fix idea:** Apply the reviewed schema after owner approval; configure Render secrets without committing them; verify sign-up, sign-in, session restoration, user-scoped drafts and private uploads.
+## IMP-006 — Live auth/persistence/upload flows need a browser smoke test
+- **Severity:** Medium
+- **Where:** T-06 Neon integration, deployed at https://behuman-web.onrender.com
+- **Finding:** The web app is deployed with the schema migration applied and `DATABASE_URL`, `NEON_AUTH_*` and `AWS_*` configured; the Render origin is a Neon Auth trusted origin. The end-to-end flows (sign-up, sign-in, session restoration, user-scoped drafts, private uploads) have not yet been exercised through the browser.
+- **Fix idea:** Manually smoke-test sign-up → save document → upload file, and confirm rows land in `public.documents` / `public.user_files` and objects in the `behuman-user-files` bucket.
 - **Status:** Open
 
-- **Additional production gate:** Add the assigned Render origin to Neon Auth trusted origins and enable email verification after configuring a production SMTP provider.
+- **Production SMTP gate:** Email verification is off and a shared Neon Auth email sender is in use. Configure a production SMTP provider and enable email verification before a real public launch.
 
-- **Auth route protection:** Next.js 16 route proxy must be present in addition to per-action/per-route session checks. Added `apps/web/proxy.ts`; CI and end-to-end session restoration still need verification against the hosted Neon branch.
+## IMP-007 — Web editor is not yet wired to the API
+- **Severity:** Medium
+- **Where:** apps/web editor ↔ services/api
+- **Finding:** The web app and the FastAPI service are both live but not connected; the editor does not call `/v1/analyze` or `/v1/rewrite`. The API's `BEHUMAN_CORS_ORIGINS` is also unset, so browser calls from the web origin would be blocked once added.
+- **Fix idea:** Add API calls from the editor, and set `BEHUMAN_CORS_ORIGINS=https://behuman-web.onrender.com` on `behuman-api`.
+- **Status:** Open
