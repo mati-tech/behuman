@@ -145,9 +145,7 @@ def rewrite_text(request: RewriteRequest) -> RewriteResponse:
         else []
     )
     warnings = (
-        []
-        if changed
-        else ["No safe rule matched; the original text was returned unchanged."]
+        [] if changed else ["No safe rule matched; the original text was returned unchanged."]
     )
     return RewriteResponse(
         language=request.language,

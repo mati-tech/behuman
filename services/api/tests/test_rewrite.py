@@ -25,14 +25,14 @@ def test_clear_style_applies_deterministic_rule() -> None:
 
 def test_urls_numbers_dates_quotes_and_code_are_preserved() -> None:
     source = (
-        'Please be advised that version 2.4 was released on 2026-12-26. '
-        'See https://example.com/v2.4, email dev@example.com, code `x = 2`, '
+        "Please be advised that version 2.4 was released on 2026-12-26. "
+        "See https://example.com/v2.4, email dev@example.com, code `x = 2`, "
         'and quote "in order to".'
     )
     result = rewrite_text(RewriteRequest(text=source, language="en", style="friendly"))
     assert result.rewritten_text == (
-        'version 2.4 was released on 2026-12-26. '
-        'See https://example.com/v2.4, email dev@example.com, code `x = 2`, '
+        "version 2.4 was released on 2026-12-26. "
+        "See https://example.com/v2.4, email dev@example.com, code `x = 2`, "
         'and quote "in order to".'
     )
     assert result.preservation.protected_spans_preserved is True
@@ -64,10 +64,13 @@ def test_rewrite_endpoint_validates_language_and_style() -> None:
     )
     assert response.status_code == 200
     assert response.json()["rewritten_text"] == "to continue"
-    assert client.post(
-        "/v1/rewrite",
-        json={"text": "hello", "language": "fa-IR", "style": "clear"},
-    ).status_code == 422
+    assert (
+        client.post(
+            "/v1/rewrite",
+            json={"text": "hello", "language": "fa-IR", "style": "clear"},
+        ).status_code
+        == 422
+    )
 
 
 def test_unknown_fields_are_rejected() -> None:
