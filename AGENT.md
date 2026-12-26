@@ -26,7 +26,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 
 ## §3 Architecture
 ### Chosen stack
-- **Web:** Next.js + TypeScript + Tailwind CSS.
+- **Web:** Next.js + TypeScript + responsive CSS.
 - **API / NLP:** Python 3.12+, FastAPI, Pydantic; Hugging Face Transformers for experiments; Pytest, Ruff and mypy.
 - **Data/auth/storage:** Supabase Postgres, Auth and Storage are the selected services for user accounts and saved documents. Build against environment-configured Supabase clients and local-safe migrations; no hosted project, secrets or production migration is provisioned yet.
 - **Delivery:** Docker and GitHub Actions. Keep local development possible without paid credentials.
