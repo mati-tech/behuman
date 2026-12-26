@@ -55,7 +55,7 @@ Open http://127.0.0.1:8000/health.
 
 ## Deployment
 
-The root `render.yaml` defines the intended Render web and API services. It is configuration only: no Render Blueprint has been created or approved, and no deployment has been triggered. Before deployment, configure the Neon database connection and branch-scoped storage credentials as Render environment variables. Generate `NEON_AUTH_COOKIE_SECRET` in Render; never commit it.
+The root `render.yaml` defines the intended Render web and API services. It is configuration only: no Render Blueprint has been created or approved, and no deployment has been triggered. Before deployment, configure the Neon pooled database connection and branch-scoped storage credentials as Render environment variables. Generate `NEON_AUTH_COOKIE_SECRET` in Render; never commit it. The Blueprint disables automatic deploys, so deployments remain manual. Once Render assigns the public web URL, add that origin to Neon Auth's trusted origins before testing sign-in. The provisioned Auth configuration currently has email verification disabled; before public launch, configure a production SMTP provider and enable email verification.
 
 The Neon infrastructure policy is recorded in `neon.ts`. Do not run `neon deploy` or apply the SQL migration to the hosted project without owner approval.
 

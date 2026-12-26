@@ -43,3 +43,5 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Finding:** Neon Auth and the private bucket are provisioned, but the application integration, database migration and Render environment are not yet exercised end-to-end.
 - **Fix idea:** Apply the reviewed schema after owner approval; configure Render secrets without committing them; verify sign-up, sign-in, session restoration, user-scoped drafts and private uploads.
 - **Status:** Open
+
+- **Additional production gate:** Add the assigned Render origin to Neon Auth trusted origins and enable email verification after configuring a production SMTP provider.

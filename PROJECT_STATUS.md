@@ -7,7 +7,7 @@ T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/b
 
 ## Confirmed infrastructure
 - GitHub: source control.
-- Render: hosting target; Blueprint prepared, but no services or deployments created.
+- Render: hosting target; Blueprint prepared with automatic deploys disabled, but no services or deployments created.
 - Neon: dedicated project `behuman` (`round-snow-91647928`), AWS Frankfurt (`aws-eu-central-1`), PostgreSQL 17, default branch/database `main` / `behuman`.
 - Neon Managed Better Auth provisioned.
 - Private Neon Object Storage bucket `behuman-user-files` created.
@@ -26,10 +26,10 @@ T-01 bootstrap is complete and merged via [PR #1](https://github.com/mati-tech/b
 
 ## Validation / blockers
 - PR #2 remains open and unmerged.
-- Latest checked CI run `51959444062`: API job passed; web job failed loading ESLint config with `TypeError: nextVitals is not iterable`. This is being fixed in the Neon conversion.
+- Latest CI run `51961409738` passed on commit `6e70e0fc8250bee7ce24dc729d94e5c464a41e26`: API lint/format/typecheck/tests/build checks passed; web lint/typecheck/language tests/production build passed.
 - Sign-up/sign-in, database persistence and private uploads have not yet been verified end-to-end.
 - Hosted database migration has not been applied.
-- Render Blueprint has not been created, approved or deployed.
+- Render Blueprint has not been synced/created in Render, approved or deployed.
 
 ## Next
 1. Complete the Neon conversion and get all CI checks green.

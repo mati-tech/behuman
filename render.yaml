@@ -4,6 +4,7 @@ services:
     runtime: node
     region: frankfurt
     plan: 1c-2g
+    autoDeployTrigger: off
     rootDir: apps/web
     buildCommand: npm install && npm run build
     startCommand: npm run start
@@ -28,6 +29,7 @@ services:
     runtime: python
     region: frankfurt
     plan: 0.5c-512mb
+    autoDeployTrigger: off
     rootDir: services/api
     buildCommand: pip install .
     startCommand: uvicorn behuman_api.main:app --host 0.0.0.0 --port $PORT
