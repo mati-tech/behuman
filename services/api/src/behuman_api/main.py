@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from behuman_api.analysis import analyze_text
-from behuman_api.rewrite import rewrite_text
+from behuman_api.rewrite import rewrite_text_async
 from behuman_api.schemas import (
     AnalysisRequest,
     AnalysisResponse,
@@ -55,5 +55,6 @@ async def analyze(request: AnalysisRequest) -> AnalysisResponse:
 
 @app.post("/v1/rewrite", response_model=RewriteResponse, tags=["rewrite"])
 async def rewrite(request: RewriteRequest) -> RewriteResponse:
-    """Return a conservative, deterministic rewrite candidate or a safe no-op."""
-    return rewrite_text(request)
+    """Return a model-backed rewrite when configured (with preservation gates), else a
+    conservative, deterministic candidate or a safe no-op."""
+    return await rewrite_text_async(request)
