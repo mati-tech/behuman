@@ -9,7 +9,10 @@ client = TestClient(app)
 
 
 def test_analysis_endpoint_returns_structure_and_uncertainty() -> None:
-    response = client.post("/v1/analyze", json={"text": "The project is ready. This is a useful test."})
+    response = client.post(
+        "/v1/analyze",
+        json={"text": "The project is ready. This is a useful test."},
+    )
     assert response.status_code == 200
     payload = response.json()
     assert payload["api_version"] == "v1"

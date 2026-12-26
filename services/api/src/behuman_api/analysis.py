@@ -10,7 +10,11 @@ _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?。！？؟۔])\s+")
 
 def analyze_text(request: AnalysisRequest) -> AnalysisResponse:
     """Return conservative language metadata and simple structure counts."""
-    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", request.text) if part.strip()]
+    paragraphs = [
+        part.strip()
+        for part in re.split(r"\n\s*\n", request.text)
+        if part.strip()
+    ]
     sentences = [
         sentence.strip()
         for paragraph in paragraphs
@@ -20,15 +24,22 @@ def analyze_text(request: AnalysisRequest) -> AnalysisResponse:
     language = identify_language(request.text, request.language)
     warnings: list[str] = []
     if language.needs_review:
-        warnings.append("Language identification is uncertain; confirm the language before rewriting.")
+        warnings.append(
+            "Language identification is uncertain; confirm the language before rewriting."
+        )
     if request.locale and request.language is None:
-        warnings.append("Locale was supplied without a language selection and was not used for identification.")
+        warnings.append(
+            "Locale was supplied without a language selection and was not used for identification."
+        )
     return AnalysisResponse(
         language=language,
         structure=StructureAnalysis(
-            character_count=len(request.text), word_count=len(request.text.split()),
-            paragraph_count=len(paragraphs), sentence_count=len(sentences),
-            paragraphs=paragraphs, sentences=sentences,
+            character_count=len(request.text),
+            word_count=len(request.text.split()),
+            paragraph_count=len(paragraphs),
+            sentence_count=len(sentences),
+            paragraphs=paragraphs,
+            sentences=sentences,
         ),
         warnings=warnings,
     )

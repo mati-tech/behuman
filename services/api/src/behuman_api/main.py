@@ -5,7 +5,11 @@ from fastapi import FastAPI
 from behuman_api.analysis import analyze_text
 from behuman_api.schemas import AnalysisRequest, AnalysisResponse
 
-app = FastAPI(title="BeHuman API", description="Multilingual writing-quality and faithful rewriting API.", version="0.2.0")
+app = FastAPI(
+    title="BeHuman API",
+    description="Multilingual writing-quality and faithful rewriting API.",
+    version="0.2.0",
+)
 
 
 @app.get("/health", tags=["operations"])
