@@ -8,7 +8,8 @@
 - T-02 multilingual evaluation protocol merged via PR #6.
 - T-03 conservative analysis API merged via PR #5.
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
-- Both services are deployed live on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com (interactive docs at `/docs`).
+- T-09 public try-before-signup funnel and API wiring merged via PR #13.
+- Both services are deployed live on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com (interactive docs at `/docs`). Visitors get one free humanize, then a free-account sign-up wall; the editor rewrites through the API.
 
 ## Infrastructure
 - Dedicated Neon project `behuman` exists in AWS Frankfurt (PostgreSQL 17), org `org-dry-firefly-39929896`, project id `round-snow-91647928`, default branch `br-noisy-butterfly-bgezj7v1`.
@@ -31,9 +32,10 @@
 - T-04 is intentionally English-only and rule-based; it is not a general paraphraser or production humanizer.
 - End-to-end auth, persistence and upload flows are deployed but need a manual smoke test in the browser (sign up, save a document, upload a file).
 - Email verification is off and a shared Neon Auth email sender is in use; configure a production SMTP provider and enable verification before a real public launch.
-- The web and API are not yet wired to each other (the editor does not call `/v1/analyze` or `/v1/rewrite` yet); `BEHUMAN_CORS_ORIGINS` is still unset.
+- The web app calls the API server-side via `BEHUMAN_API_URL`, so no browser CORS is needed; `BEHUMAN_CORS_ORIGINS` on the API remains unset by design.
+- The rewrite baseline is deliberately English-only with a few narrow rules, so most inputs return unchanged with a transparent note; broader coverage is future work (T-05, T-07).
 
 ## Next
-1. Smoke-test the live web app: sign up, create/save a document, upload a file.
-2. Build T-05 semantic/factual preservation evaluator with broader regression coverage.
-3. Wire the web editor to the API (`/v1/analyze`, `/v1/rewrite`) and set `BEHUMAN_CORS_ORIGINS=https://behuman-web.onrender.com` on `behuman-api`.
+1. Smoke-test the live funnel: humanize once as a visitor, hit the sign-up gate, create an account, rewrite and save from the editor.
+2. Build T-05 semantic/factual preservation evaluator with broader regression coverage, then expand the English-only rewrite rules.
+3. Configure production SMTP and enable email verification before a real public launch; decide on Pro/billing (currently deferred).

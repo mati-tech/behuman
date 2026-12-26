@@ -46,9 +46,9 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 
 - **Production SMTP gate:** Email verification is off and a shared Neon Auth email sender is in use. Configure a production SMTP provider and enable email verification before a real public launch.
 
-## IMP-007 — Web editor is not yet wired to the API
+## IMP-007 — Rewrite baseline coverage is very narrow
 - **Severity:** Medium
-- **Where:** apps/web editor ↔ services/api
-- **Finding:** The web app and the FastAPI service are both live but not connected; the editor does not call `/v1/analyze` or `/v1/rewrite`. The API's `BEHUMAN_CORS_ORIGINS` is also unset, so browser calls from the web origin would be blocked once added.
-- **Fix idea:** Add API calls from the editor, and set `BEHUMAN_CORS_ORIGINS=https://behuman-web.onrender.com` on `behuman-api`.
+- **Where:** services/api rewrite baseline, exposed in the web funnel (T-09)
+- **Finding:** The web app is now wired to the API (server-side via `BEHUMAN_API_URL`), but the deterministic rewrite baseline has only a few English phrase rules and returns most inputs unchanged. A visitor's first impression of "Humanize" will often be "no change", which undersells the product.
+- **Fix idea:** Expand reviewed English rules and, after T-05/T-07, introduce a provider-neutral model-backed rewrite path with preservation gates. Keep the honest "kept original" note when no safe change is found.
 - **Status:** Open
