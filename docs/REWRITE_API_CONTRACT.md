@@ -13,7 +13,12 @@ The endpoint returns the original and candidate text, whether it changed, a stat
 
 ## Baseline behavior
 
-This first vertical slice deliberately supports only a handful of exact English phrase substitutions, one rule per style. It is not a general paraphraser and should not be marketed as production-quality humanization. `neutral` is an explicit no-op. A style with no configured rule is also a no-op.
+This first vertical slice deliberately supports only three exact English phrase substitutions:
+- `clear`: “in order to” → “to”.
+- `concise`: “at this point in time” → “now”.
+- `friendly`: removes the formulaic prefix “Please be advised that” before a statement.
+
+`neutral` and `formal` currently have no configured transformation and return the source unchanged. The service is not a general paraphraser and should not be marketed as production-quality humanization.
 
 For every non-English launch language—including Afghanistan Dari (`prs-AF`)—the service returns the source unchanged with `unsupported_language`. It never translates or silently substitutes Iranian Persian/Farsi (`fa-IR` / `pes`).
 

@@ -14,7 +14,7 @@ from behuman_api.schemas import (
 _PROTECTED = re.compile(
     r"https?://[^\s<>]+"
     r"|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"
-    r"|`[^`\n]*`"
+    r"|\x60[^\x60\n]*\x60"
     r'|"[^"\n]*"|“[^”\n]*”|‘[^’\n]*’'
     r"|\b\d+(?:[.,:/-]\d+)*(?:%|\b)"
 )
@@ -110,7 +110,9 @@ def rewrite_text(request: RewriteRequest) -> RewriteResponse:
                 protected_spans_preserved=True,
                 language_scope_respected=True,
             ),
-            warnings=["No deterministic rule is configured for this style; source returned unchanged."],
+            warnings=[
+                "No deterministic rule is configured for this style; source returned unchanged."
+            ],
         )
 
     pieces = _split_protected(request.text)
@@ -142,7 +144,11 @@ def rewrite_text(request: RewriteRequest) -> RewriteResponse:
         if changed
         else []
     )
-    warnings = [] if changed else ["No safe rule matched; the original text was returned unchanged."]
+    warnings = (
+        []
+        if changed
+        else ["No safe rule matched; the original text was returned unchanged."]
+    )
     return RewriteResponse(
         language=request.language,
         style=request.style,
