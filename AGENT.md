@@ -16,7 +16,7 @@ Launch languages (initial scope, based on 2026 total-speaker estimates plus the 
 ## §2 Current state
 | Area | Status | Key files |
 |---|---|---|
-| Repository bootstrap | 🟡 | README.md, AGENT.md |
+| Repository bootstrap | 🟢 | README.md, AGENT.md |
 | API skeleton | 🟢 | services/api/src/behuman_api/main.py |
 | NLP pipeline | ❌ | planned under services/api/src/behuman_api |
 | Web application | ❌ | planned under apps/web |
@@ -80,9 +80,9 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 
 ## §8 Task backlog
 ### T-01 — Bootstrap repository and coordination
-- **Status:** In progress · agent-gpt-6 · 2026-12-26
+- **Status:** Complete · merged to main via PR #1 · 2026-12-26
 - **Description:** Establish operating docs, research record, minimal FastAPI service, tests, Docker and CI.
-- **Accept:** Coordination Markdown exists and is mutually consistent; API health endpoint returns service status; pytest, Ruff, mypy and compile checks pass in GitHub Actions; Dockerfile and .env.example exist; PR #1 opened against main; no secrets or hosted resources created.
+- **Accept:** Complete. Coordination Markdown is consistent; API health endpoint and tests exist; pytest, Ruff, mypy and compile checks passed in GitHub Actions on the final PR head; Dockerfile and .env.example exist; PR #1 merged to main; no secrets or hosted resources created.
 
 ### T-02 — Multilingual benchmark and language policy
 - **Status:** Planned
