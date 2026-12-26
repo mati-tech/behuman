@@ -36,3 +36,14 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Finding:** Drafts may contain sensitive or unpublished information.
 - **Fix idea:** Avoid logging raw text, minimize retention, document deletion, and require explicit opt-in before any training use.
 - **Status:** Open
+
+## IMP-006 — Hosted auth, database and storage flows need end-to-end verification
+- **Severity:** High
+- **Where:** T-06 Neon integration and Render deployment
+- **Finding:** Neon Auth and the private bucket are provisioned, but the application integration, database migration and Render environment are not yet exercised end-to-end.
+- **Fix idea:** Apply the reviewed schema after owner approval; configure Render secrets without committing them; verify sign-up, sign-in, session restoration, user-scoped drafts and private uploads.
+- **Status:** Open
+
+- **Additional production gate:** Add the assigned Render origin to Neon Auth trusted origins and enable email verification after configuring a production SMTP provider.
+
+- **Auth route protection:** Next.js 16 route proxy must be present in addition to per-action/per-route session checks. Added `apps/web/proxy.ts`; CI and end-to-end session restoration still need verification against the hosted Neon branch.

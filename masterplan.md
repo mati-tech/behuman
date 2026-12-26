@@ -12,7 +12,7 @@
 - **Project idea:** `BeHuman: an open-source multilingual writing-quality and rewriting platform for people who want to improve AI-assisted drafts while preserving meaning, facts, tone and author intent.`
 - **GitHub repo(s):** `mati-tech/behuman`
 - **Owner:** `mati-tech (human repository owner; approves gated actions)`
-- **Stack:** `Next.js + TypeScript web app; Python + FastAPI NLP API; Supabase Postgres/Auth when persistence is needed; Docker + GitHub Actions.`
+- **Stack:** `Next.js + TypeScript web app; Python + FastAPI NLP API; Supabase Postgres/Auth/Storage for accounts and user documents; Docker + GitHub Actions. Pricing/billing is deferred.`
 
 ---
 
