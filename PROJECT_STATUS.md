@@ -3,15 +3,16 @@
 **Last updated:** 2026-12-26
 
 ## Snapshot
-BeHuman repository bootstrap is underway. The repository was empty at start; there were no pre-existing commits, source files or open PRs. Initial README commit establishes main. Bootstrap work is on `docs/T-01-bootstrap`.
+BeHuman repository bootstrap is underway. The repository was empty at start; there were no pre-existing commits, source files or open PRs. The initial README and CI workflow are on main. Bootstrap implementation is on `docs/T-01-bootstrap` in [PR #1](https://github.com/mati-tech/behuman/pull/1).
 
 ## What works
-- Project mission, proposed stack, collaboration rules and initial backlog are documented.
-- Open-source research shortlist recorded in `docs/RESEARCH.md`.
-- Minimal API health endpoint and automated checks are being introduced in T-01.
+- Mission, stack decision, collaboration rules, eight-task backlog and research shortlist are documented.
+- Minimal FastAPI `/health` endpoint is implemented.
+- GitHub Actions CI passed on PR #1: Ruff lint, Ruff format, mypy, pytest and Python compile check.
+- A local smoke test of the health endpoint also passed (1 test).
 
 ## In flight
-- **T-01:** Repository bootstrap (agent-gpt-6). See `AGENT.md` §8.
+- **T-01:** Repository bootstrap (agent-gpt-6), awaiting owner review and merge. See `AGENT.md` §8.
 
 ## Blocked on owner
 - Confirm launch-language priority if it differs from 2026 total-speaker ranking.
@@ -19,4 +20,4 @@ BeHuman repository bootstrap is underway. The repository was empty at start; the
 - Explicit approval required before hosted infrastructure, paid services, deployments, secrets, or production data operations.
 
 ## Next
-Complete T-01 and open its PR. Then define multilingual evaluation and preservation tests (T-02) before selecting a production model.
+Review and merge PR #1. Then define multilingual evaluation and preservation tests (T-02) before selecting a production model.
