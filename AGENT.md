@@ -26,7 +26,7 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 |---|---|---|
 | Repository bootstrap | 🟢 Complete | README.md, AGENT.md |
 | NLP analysis API | 🟢 Merged (T-03 / PR #5) | services/api/src/behuman_api |
-| Rewrite engine | 🟡 T-04 in progress | services/api/src/behuman_api/rewrite.py |
+| Rewrite engine | 🟢 Baseline merged (T-04 / PR #7) | services/api/src/behuman_api/rewrite.py |
 | Web application | 🟢 Merged (T-06 / PR #2); not deployed | apps/web |
 | Persistence/auth | 🟡 Scaffolded; hosted end-to-end verification pending | apps/web, database/migrations |
 | Multilingual evaluation | 🟢 Protocol merged (T-02 / PR #6) | docs/EVALUATION_PROTOCOL.md |
@@ -95,9 +95,9 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Description:** Implement request/response schemas, conservative language hints, explicit override, segmentation and structure analysis.
 
 ### T-04 — Faithful rewrite engine baseline
-- **Status:** In progress · agent · 2026-12-26
+- **Status:** Done · PR #7 · merged to main · 2026-12-26
 - **Description:** Build a provider/model-neutral candidate generation pipeline with style controls, protected spans and revision traces.
-- **Accept:** Tests verify deterministic controls, language retention, protected spans, safe no-op fallbacks and no external provider; CI green; limitations documented.
+- **Accept:** Complete. `POST /v1/rewrite` returns a deterministic English-only baseline with protected spans, revision traces and safe no-op fallbacks; non-English inputs (including `prs-AF`) are returned unchanged; no external provider or detector optimization is used; tests and CI (lint, format, mypy, pytest, compile) passed on PR #7 head; limitations documented in docs/REWRITE_API_CONTRACT.md.
 
 ### T-05 — Semantic and factual preservation evaluator
 - **Status:** Planned
