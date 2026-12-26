@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(formData: FormData) {
@@ -22,7 +23,8 @@ export async function signUp(formData: FormData) {
   if (!email || password.length < 8) redirect("/?error=invalid-signup");
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({ email, password });
+  const origin = (await headers()).get("origin");
+  const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: origin ? `${origin}/auth/callback` : undefined } });
   if (error) redirect("/?error=signup");
   redirect("/?message=check-email");
 }
