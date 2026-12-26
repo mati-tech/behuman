@@ -1,6 +1,7 @@
 """Conservative, dependency-free language identification heuristics."""
 
 import unicodedata
+from typing import Literal
 from collections import Counter
 
 from behuman_api.schemas import LANGUAGE_LABELS, LanguageAnalysis, LanguageCode
@@ -124,7 +125,7 @@ def identify_language(text: str, override: LanguageCode | None = None) -> Langua
 def _identified(
     code: LanguageCode,
     confidence: float,
-    method: str,
+    method: Literal["script_heuristic", "lexical_heuristic"],
     mixed: bool,
     note: str,
 ) -> LanguageAnalysis:
