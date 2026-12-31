@@ -6,7 +6,7 @@
 - **Project:** BeHuman, an open-source multilingual writing-quality and faithful rewriting platform.
 - **Repository:** `mati-tech/behuman`
 - **Owner:** `mati-tech`
-- **Confirmed stack:** Next.js + TypeScript web app; Python + FastAPI NLP API; Neon Postgres, Neon Managed Better Auth and private Neon Object Storage; Render hosting; Docker and GitHub Actions. Pricing/billing is deferred.
+- **Target stack:** GitHub Pages static React + TypeScript frontend; Render-hosted Node.js/TypeScript application backend; Render-hosted Python + FastAPI NLP API; Neon Postgres, Neon Managed Better Auth and private Neon Object Storage. Pricing/billing is deferred.
 
 ## Collaboration protocol
 - One backlog task (T-XX) per branch and PR.
@@ -16,8 +16,29 @@
 - Run lint, typecheck, tests and build; CI must be green before merge.
 - Keep coordination documents current in place; do not append status logs.
 
+## Target deployment architecture
+1. **GitHub Pages:** serves the static browser application only (HTML, CSS, JavaScript and public assets). Build output must be deployable without a Node server. Do not expose private environment variables, database credentials, storage credentials or auth secrets.
+2. **Render application backend (BFF):** owns Better Auth integration, session/cookie handling, CSRF protections, user-scoped document CRUD, upload/download authorization and privileged Neon access. This replaces the Next.js server actions and route handlers currently bundled into the web app.
+3. **Render NLP API:** retains the Python FastAPI analysis and rewrite endpoints. The application backend calls it server-to-server where possible, keeping API policy and abuse controls centralized.
+4. **Neon:** remains the system of record for Postgres, Managed Better Auth and private Object Storage. No Supabase migration is planned.
+
+### Required migration sequence
+- **T-11a — Boundary and contracts:** inventory every Next.js server dependency and define typed browser-to-BFF endpoints, error shapes and auth/session behavior before moving UI.
+- **T-11b — Render application backend:** implement and test auth/session endpoints, user-scoped documents, file operations and NLP proxying. Reuse the existing Neon project and schema; do not apply hosted migrations without separate approval.
+- **T-11c — Static frontend:** migrate the existing visual product and interactions to a Vite React/TypeScript SPA. Preserve landing/one-free-try funnel, editor, eleven languages, account flows, saved drafts and private upload UX.
+- **T-11d — Pages automation:** add a GitHub Actions workflow that installs, tests and builds the frontend, then deploys the static artifact to GitHub Pages. Use repository variables for public API base URL only; never use secrets for values shipped to the browser.
+- **T-11e — Security and integration:** exact-origin CORS, credentialed requests only when needed, secure cookie attributes, CSRF protection, server-side authorization, rate limits, file size/type validation and no raw draft text in logs. Verify browser cookie behavior with the chosen custom domains.
+- **T-11f — Cutover and rollback:** verify production-like auth, session restoration, document CRUD, uploads, anonymous try, editor rewrite, API failures and mobile behavior. Keep the existing Render Next.js service available until the new Pages + BFF flow is accepted. Cutover, DNS changes, Render resource changes and deployments require explicit owner approval.
+
+### Important hosting constraints
+- GitHub Pages cannot run Next.js SSR, Server Actions, API routes, middleware or server-side database access.
+- A simple `output: "export"` change is not sufficient: current `apps/web/src/app/page.tsx` is an async server component and `apps/web/src/app/actions.ts` contains auth, database and server proxy actions.
+- Do not point the browser directly at Neon Postgres or private Object Storage.
+- Cross-origin cookie auth can fail if the Pages site and API are on unrelated sites. Prefer a custom API hostname under the same registrable domain as the Pages custom domain, then verify `SameSite`, `Secure`, CORS credentials and CSRF behavior in real browsers. Do not guess cookie settings before the domain is known.
+- Anonymous one-free-try enforcement in localStorage is only a UX gate; server-side rate limiting and abuse controls are required.
+
 ## Owner-gated actions
-Do not apply hosted database migrations, create or modify hosted Render resources, deploy, alter DNS/secrets, spend money, enable paid services, delete data, force-push, or rewrite published history without explicit owner approval. The owner has authorized merging the current task PRs after green CI; that does not authorize deployment or hosted migrations.
+Do not apply hosted database migrations, create or modify hosted Render resources, deploy, alter DNS/secrets, spend money, enable paid services, delete data, force-push, or rewrite published history without explicit owner approval. Approval to implement the migration does not itself authorize production cutover, DNS changes, hosted migrations or deployment.
 
 ## Security and product principles
 - Never commit credentials or private user text.
@@ -29,4 +50,4 @@ Do not apply hosted database migrations, create or modify hosted Render resource
 - Afghanistan Dari (`prs-AF`) is distinct from Iranian Persian/Farsi (`fa-IR` / `pes`); use Afghanistan-based Dari reviewers for evaluation.
 
 ## Definition of done
-Task-specific tests, lint, typecheck, build, green CI, updated docs, clear PR description, and merge after owner authorization.
+Task-specific tests, lint, typecheck, build, green CI, updated docs, clear PR description, migration and rollback notes, and merge after owner authorization. Production cutover remains separately gated.
