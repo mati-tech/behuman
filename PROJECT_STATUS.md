@@ -10,11 +10,11 @@
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
 - T-09 public try-before-signup funnel and API wiring merged via PR #13.
 - Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration approved in principle and claimed on branch `docs/T-11-github-pages-frontend`.** This branch currently records the architecture and migration plan only; implementation and deployment have not started.
+- **T-11 migration approved in principle.** Architecture planning is merged via PR #16. T-11a API contract is being documented on branch `docs/T-11a-api-contract`; no application code or deployment changes have been made.
 
 ## Target architecture
 - **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
-- **Application backend:** Node.js + TypeScript service on Render for Neon Managed Better Auth, session handling, user-scoped document CRUD, private file operations and NLP proxying.
+- **Application API:** Node.js + TypeScript service on Render for user-scoped document CRUD, private file operations, rate limits and NLP proxying. The static frontend uses the official Neon Managed Auth browser SDK; the API validates bearer JWTs using the branch's JWKS.
 - **NLP service:** existing Python FastAPI service on Render, retaining `/v1/analyze` and `/v1/rewrite`.
 - **Data/auth/storage:** existing Neon project, Postgres schema, Managed Better Auth and private Object Storage bucket remain in use. No Supabase migration.
 - GitHub Pages cannot host the existing Next.js server component, server actions or route handlers. A static export alone will not preserve current behavior.
@@ -34,6 +34,12 @@
 - FastAPI health, `POST /v1/analyze`, and `POST /v1/rewrite` (T-04) merged to main.
 - Eleven launch language targets, including Afghanistan Dari `prs-AF` distinct from Iranian Persian `fa-IR`.
 - Multilingual evaluation protocol covering provenance, consent, human review, metrics and release gates.
+
+## T-11a API contract
+- Proposed browser-to-Render API contract is documented in `docs/APP_API_CONTRACT.md`.
+- Neon Managed Auth remains the identity provider and is accessed through the official `@neon/auth` browser SDK. The browser sends short-lived bearer JWTs to the Render application API; the API verifies them against the configured JWKS.
+- The contract covers public rate-limited humanize, authenticated identity, document CRUD, private file upload/download/delete, ownership checks, safe errors and environment variables.
+- Contract is not yet implemented; no hosted configuration or trusted-domain changes were made.
 
 ## T-11 migration plan
 1. Inventory all Next.js server-only behavior and specify browser-to-backend API contracts.
