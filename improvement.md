@@ -74,3 +74,10 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Finding:** Moving the current server actions to a separate Render service changes the trust boundary. The browser must not be trusted to provide a user ID, document ownership, storage object key or file metadata. The current Next.js implementation obtains the session server-side; that behavior must be replaced with server-side verification of Neon Managed Auth bearer JWTs.
 - **Fix idea:** Implement the contract in `docs/APP_API_CONTRACT.md`: use the official Neon browser SDK, validate JWT signatures against the matching Neon Auth JWKS and issuer, derive user identity only from verified claims, enforce owner-scoped SQL/object access, exact-origin CORS and server-side rate limits. Add adversarial cross-user tests before cutover.
 - **Status:** Open · T-11a/T-11b
+
+## IMP-011 — Application API needs adversarial and integration test coverage
+- **Severity:** High
+- **Where:** `services/app-api`
+- **Finding:** The first Render API implementation has route-level authentication and ownership predicates, but CI currently only typechecks and builds it. JWT edge cases, cross-user access, CORS rejection, upload rollback, file deletion consistency, rate-limit behavior and NLP failure modes are not yet covered by automated integration tests.
+- **Fix idea:** Add isolated route tests with mocked Neon, JWKS and S3 dependencies; verify invalid/expired/wrong-issuer tokens and cross-user resource IDs; test multipart limits and compensating cleanup; run browser auth and file-flow smoke tests before cutover.
+- **Status:** Open · T-11b

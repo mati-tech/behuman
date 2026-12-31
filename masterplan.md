@@ -24,7 +24,7 @@
 
 ### Required migration sequence
 - **T-11a — Boundary and contracts:** inventory every Next.js server dependency and define typed browser-to-API endpoints, error shapes and auth behavior before moving UI. Proposed contract: `docs/APP_API_CONTRACT.md`.
-- **T-11b — Render application API:** implement and test Neon bearer-JWT verification, user-scoped documents, file operations and NLP proxying. Reuse the existing Neon project and schema; do not apply hosted migrations without separate approval.
+- **T-11b — Render application API:** in progress on `feat/T-11b-render-app-api`. Initial Fastify service added at `services/app-api` with Neon bearer-JWT/JWKS verification, user-scoped document CRUD, private file operations, rate limits, exact-origin CORS and NLP proxy. CI typecheck/build and security validation remain pending. Reuse the existing Neon project and schema; do not apply hosted migrations without separate approval.
 - **T-11c — Static frontend:** migrate the existing visual product and interactions to a Vite React/TypeScript SPA. Preserve landing/one-free-try funnel, editor, eleven languages, account flows, saved drafts and private upload UX.
 - **T-11d — Pages automation:** add a GitHub Actions workflow that installs, tests and builds the frontend, then deploys the static artifact to GitHub Pages. Use repository variables for public API base URL only; never use secrets for values shipped to the browser.
 - **T-11e — Security and integration:** exact-origin CORS, JWT signature/issuer/expiry validation, server-side authorization, rate limits, file size/type validation and no raw draft text in logs. Verify Neon Auth trusted origins and token refresh in supported browsers.

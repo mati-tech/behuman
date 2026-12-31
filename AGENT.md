@@ -32,7 +32,7 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired in existing Next.js app; migration to Render BFF pending | apps/web, database/migrations |
 | Deployment | 🟢 Existing web (https://behuman-web.onrender.com) and API (https://behuman-api.onrender.com) live on Render; GitHub Pages target not yet deployed | render.yaml |
 | CI and tests | 🟢 Existing checks | .github/workflows/ci.yml |
-| Static frontend migration | 🟡 T-11 planned; implementation not started | apps/web, apps/frontend (proposed), services/web-backend (proposed) |
+| Static frontend migration | 🟡 T-11 in progress; T-11b API foundation on PR branch | apps/frontend (planned), services/app-api |
 
 ## §3 Architecture
 ### Chosen stack
@@ -71,7 +71,7 @@ API (Python 3.12+):
 Root:
 - CI: GitHub Actions runs API lint, typecheck, tests and compile check on pull requests and pushes to main.
 - Existing web app: `cd apps/web && npm install && npm run dev`; configure `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `DATABASE_URL` and `AWS_*`.
-- Proposed static frontend and Render BFF commands will be documented when their package locations and scripts are created.
+- Application API: `cd services/app-api && npm install && npm run dev`; see `services/app-api/README.md`.
 - Copy relevant `.env.example` files to local env files; never commit secrets.
 
 ## §5 Conventions
@@ -143,7 +143,7 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 
 ### T-11 — GitHub Pages static frontend and Render application backend
 - **Status:** In progress · architecture and API contract phase
-- **Branch:** `docs/T-11-github-pages-frontend`
+- **Branches:** `docs/T-11-github-pages-frontend`, `docs/T-11a-api-contract`, `feat/T-11b-render-app-api`
 - **Description:** Replace the Render-hosted Next.js frontend with a GitHub Pages static React/TypeScript frontend and move all server-only Next.js behavior into a Render-hosted application backend. Keep the existing FastAPI NLP service on Render and retain Neon Auth, Postgres and private Object Storage.
-- **Contract:** See `docs/APP_API_CONTRACT.md` for the proposed API surface, Neon Managed Auth browser flow, JWT validation, resource ownership, file handling, errors and environment variables.
+- **Contract:** `docs/APP_API_CONTRACT.md` defines the API surface, Neon Managed Auth browser flow, JWT validation, resource ownership, file handling, errors and environment variables.\n- **T-11b:** Initial Node.js/Fastify API implementation is in `services/app-api`; it includes JWT/JWKS verification, user-scoped document CRUD, private file upload/download/delete, exact-origin CORS, rate limits and the NLP proxy. CI typecheck/build is being added; implementation is not yet validated or deployed.
 - **Accept:** Static Pages build contains no secrets or server-only code; GitHub Actions deploys the static artifact; Render application API validates Neon bearer JWTs and provides user-scoped document CRUD, private upload/download authorization and NLP integration; exact-origin CORS, rate limits and authorization are tested; all existing product flows and eleven language choices are preserved; migration and rollback are documented; no live cutover until owner approval.
