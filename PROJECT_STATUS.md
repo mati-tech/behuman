@@ -10,7 +10,7 @@
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
 - T-09 public try-before-signup funnel and API wiring merged via PR #13.
 - Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration approved in principle.** Architecture planning is merged via PR #16. T-11a API contract is being documented on branch `docs/T-11a-api-contract`; no application code or deployment changes have been made.
+- **T-11 migration approved in principle.** Architecture planning (PR #16) and API contract (PR #17) are merged. T-11b API implementation is in progress on `feat/T-11b-render-app-api`; no deployment or hosted configuration changes have been made.
 
 ## Target architecture
 - **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
@@ -35,7 +35,7 @@
 - Eleven launch language targets, including Afghanistan Dari `prs-AF` distinct from Iranian Persian `fa-IR`.
 - Multilingual evaluation protocol covering provenance, consent, human review, metrics and release gates.
 
-## T-11a API contract
+## T-11b Render application API (in progress)\n- Added `services/app-api`, a Node.js/TypeScript Fastify service.\n- Implemented Neon Auth JWT/JWKS verification, identity endpoint, owner-scoped document CRUD, private S3-compatible file upload/list/download/delete, public rate-limited humanize proxy, exact-origin CORS and safe error responses.\n- Reuses existing `public.documents` and `public.user_files`; no migration is included.\n- Added CI typecheck/build job. Validation is pending GitHub Actions; this code has not been deployed and must not be treated as production-ready.\n\n## T-11a API contract
 - Proposed browser-to-Render API contract is documented in `docs/APP_API_CONTRACT.md`.
 - Neon Managed Auth remains the identity provider and is accessed through the official `@neon/auth` browser SDK. The browser sends short-lived bearer JWTs to the Render application API; the API verifies them against the configured JWKS.
 - The contract covers public rate-limited humanize, authenticated identity, document CRUD, private file upload/download/delete, ownership checks, safe errors and environment variables.
@@ -46,7 +46,7 @@
 2. Build the Render application backend for auth/session, user-scoped documents, private file authorization and NLP proxying.
 3. Port the existing frontend UI and flows to a static React/TypeScript SPA.
 4. Add GitHub Actions build/test/deploy workflow for GitHub Pages.
-5. Add exact-origin CORS, CSRF, secure session-cookie handling, server-side authorization, rate limits and upload validation.
+5. Complete security tests for exact-origin CORS, JWT validation, server-side authorization, rate limits and upload validation.
 6. Run end-to-end regression tests and document rollback before any owner-approved cutover.
 
 ## Validation gaps and launch gates
@@ -54,6 +54,6 @@
 - Email verification is off and a shared Neon Auth email sender is in use; configure production SMTP and enable verification before a real public launch.
 - T-04 is intentionally English-only and rule-based; it is not a general paraphraser or production humanizer.
 - The rewrite baseline is deliberately narrow; broader coverage remains future work (T-05, T-07).
-- T-11 is documentation/architecture phase only. No static frontend, Render application backend, Pages workflow or production cutover has been implemented.
+- T-11b API code is being implemented on a feature branch; CI and adversarial tests are still pending. No static frontend, Pages workflow or production cutover has been implemented.
 - Cross-origin cookie behavior depends on the final custom domain. Do not select cookie/CORS settings until the frontend and API origins are known and browser-tested.
 - Production deployment, DNS changes, Render resource changes, hosted migrations and secret changes remain owner-gated.
