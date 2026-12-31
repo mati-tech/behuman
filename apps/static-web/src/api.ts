@@ -12,7 +12,13 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (authenticated) headers.set("Authorization", `Bearer ${await getAccessToken()}`);
-  const response = await fetch(`${base}${path}`, { ...init, headers });
+  const method = (init.method ?? "GET").toUpperCase();
+  let response = await fetch(`${base}${path}`, { ...init, headers });
+  // Refresh the Neon access token once for safe, read-only requests only.
+  if (response.status === 401 && authenticated && method === "GET") {
+    headers.set("Authorization", `Bearer ${await getAccessToken()}`);
+    response = await fetch(`${base}${path}`, { ...init, headers });
+  }
   if (response.status === 204) return undefined as T;
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.error?.message || "The request could not be completed.");
@@ -26,6 +32,6 @@ export const api = {
   updateDocument: (id: string, value: Partial<{ title: string; content: string; language: Language }>) => request<Document>(`/v1/documents/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(value) }),
   upload: (file: File) => { const body = new FormData(); body.set("file", file); return request<{ id: string; file_name: string; size_bytes: number }>("/v1/files", { method: "POST", body }); },
   files: () => request<Array<{ id: string; file_name: string; size_bytes: number; created_at: string }>>("/v1/files"),
-  download: async (id: string) => { const result = await request<{ url: string }>(`/v1/files/${encodeURIComponent(id)}/download`); window.open(result.url, "_blank", "noopener,noreferrer"); },
+  download: async (id: string) => { const result = await request<{ url: string }>(`/v1/files/${encodeURIComponent(id)}/download`); window.location.assign(result.url); },
   deleteFile: (id: string) => request<void>(`/v1/files/${encodeURIComponent(id)}`, { method: "DELETE" })
 };

@@ -138,7 +138,7 @@ export default function App() {
       <div className="editor">
         {user && <div className="editor-head"><div><span className="eyebrow">WRITING STUDIO</span><h2>Make every word feel like yours.</h2></div><button className="secondary-button" onClick={saveDraft}>Save draft</button></div>}
         {user && <input className="title-field" value={title} onChange={e => setTitle(e.target.value)} aria-label="Document title" />}
-        {!apiConfigured && <div className="notice">Public preview: text refinement, sign-in and private workspace features will activate after the Render API and Neon Auth are connected.</div>}
+        {!apiConfigured && <div className="notice" role="status" aria-live="polite">Public preview: text refinement, sign-in and private workspace features will activate after the Render API and Neon Auth are connected.</div>}
         <div className="select-row">
           <label>Language<select value={language} onChange={e => setLanguage(e.target.value as Language)}>{languages.map(x => <option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
           <label>Writing style<select value={style} onChange={e => setStyle(e.target.value as Style)}>{styles.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
@@ -151,7 +151,7 @@ export default function App() {
         <div className="actions"><button className="primary-button" disabled={!apiConfigured || busy || !text.trim()} onClick={humanize}>{busy ? "Humanizing…" : "Humanize text"}</button>{result?.ok && result.changed && <button className="secondary-button" onClick={() => { setText(result.rewrittenText); setResult(null); setNotice("Applied suggestion. Save your draft to keep it."); }}>Apply suggestion</button>}<span className="muted">{notice || (user ? "Your writing stays private to your account." : user === null && freeUsed >= FREE_TRIAL_LIMIT ? "Your free tries have been used." : `${FREE_TRIAL_LIMIT - freeUsed} free tries remaining — no account needed.`)}</span></div>
         {!user && freeUsed >= FREE_TRIAL_LIMIT && <div className="gate"><strong>Your free tries have been used.</strong><p>Create a free account to humanize more text and save drafts privately.</p><a className="primary-button" href="#account">Create a free account</a></div>}
         {!user && <p className="privacy">We do not promise to fool AI detectors. Your text is not used for model training without explicit consent.</p>}
-        {user && <section className="files"><div><strong>Private files</strong><small>Upload and manage your files · 10 MB maximum</small></div><input type="file" onChange={uploadFile} /><ul>{files.map(file => <li key={file.id}><button className="file-link" onClick={() => api.download(file.id)}>{file.file_name}</button><span>{Math.ceil(file.size_bytes / 1024)} KB</span><button className="remove" onClick={() => removeFile(file.id)} aria-label={`Delete ${file.file_name}`}>×</button></li>)}</ul></section>}
+        {user && <section className="files"><div><strong>Private files</strong><small>Upload and manage your files · 10 MB maximum</small></div><input type="file" onChange={uploadFile} /><ul>{files.map(file => <li key={file.id}><button className="file-link" onClick={() => { api.download(file.id).catch(e => setNotice(e instanceof Error ? e.message : "Could not download the file.")); }}>{file.file_name}</button><span>{Math.ceil(file.size_bytes / 1024)} KB</span><button className="remove" onClick={() => removeFile(file.id)} aria-label={`Delete ${file.file_name}`}>×</button></li>)}</ul></section>}
       </div>
     </section>
 
@@ -159,7 +159,7 @@ export default function App() {
       <span className="eyebrow">FREE ACCOUNT</span><h2>{authMode === "signup" ? "Create your private workspace" : "Keep going with a free account"}</h2>
       <p>Save drafts, access your writing from anywhere, and continue refining your work.</p>
       {!authConfigured && <div className="notice">Authentication is not configured in this preview. Set the public Neon Auth URL before testing account access.</div>}
-      {authMessage && <div className="notice">{authMessage}</div>}
+      {authMessage && <div className="notice" role="status" aria-live="polite">{authMessage}</div>}
       <form onSubmit={submitAuth}>
         {authMode === "signup" && <label>Name<input type="text" required autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>}
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
