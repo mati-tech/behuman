@@ -1,6 +1,7 @@
 import { getAccessToken } from "./auth";
 
 const base = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+export const apiConfigured = Boolean(base);
 export type Language = "en" | "zh" | "hi" | "es" | "ar" | "fr" | "bn" | "pt" | "id" | "ur" | "prs-AF";
 export type Style = "neutral" | "clear" | "concise" | "formal" | "friendly";
 export type Document = { id: string; title: string; content: string; language: Language; updated_at: string };
