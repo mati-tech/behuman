@@ -1,6 +1,6 @@
 # Application API Contract — T-11a
 
-**Status:** Proposed contract for review; not implemented.
+**Status:** Approved implementation baseline (T-11a merged via PR #17; initial API implementation merged via PR #18). Security/integration verification remains in progress.
 **Owner:** mati-tech
 **Related task:** T-11 — GitHub Pages static frontend and Render application backend.
 
