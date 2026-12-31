@@ -18,16 +18,16 @@
 
 ## Target deployment architecture
 1. **GitHub Pages:** serves the static browser application only (HTML, CSS, JavaScript and public assets). Build output must be deployable without a Node server. Do not expose private environment variables, database credentials, storage credentials or auth secrets.
-2. **Render application backend (BFF):** owns Better Auth integration, session/cookie handling, CSRF protections, user-scoped document CRUD, upload/download authorization and privileged Neon access. This replaces the Next.js server actions and route handlers currently bundled into the web app.
+2. **Render application API:** owns user-scoped document CRUD, upload/download authorization, rate limits and NLP proxying. Neon Managed Better Auth remains the identity provider; the static frontend uses the official `@neon/auth` browser SDK, obtains short-lived bearer JWTs, and sends them to the API. The API verifies signatures with the branch's JWKS and validates issuer/expiry before deriving the user ID. Only the API has privileged Postgres/Object Storage credentials.
 3. **Render NLP API:** retains the Python FastAPI analysis and rewrite endpoints. The application backend calls it server-to-server where possible, keeping API policy and abuse controls centralized.
 4. **Neon:** remains the system of record for Postgres, Managed Better Auth and private Object Storage. No Supabase migration is planned.
 
 ### Required migration sequence
-- **T-11a — Boundary and contracts:** inventory every Next.js server dependency and define typed browser-to-BFF endpoints, error shapes and auth/session behavior before moving UI.
-- **T-11b — Render application backend:** implement and test auth/session endpoints, user-scoped documents, file operations and NLP proxying. Reuse the existing Neon project and schema; do not apply hosted migrations without separate approval.
+- **T-11a — Boundary and contracts:** inventory every Next.js server dependency and define typed browser-to-API endpoints, error shapes and auth behavior before moving UI. Proposed contract: `docs/APP_API_CONTRACT.md`.
+- **T-11b — Render application API:** implement and test Neon bearer-JWT verification, user-scoped documents, file operations and NLP proxying. Reuse the existing Neon project and schema; do not apply hosted migrations without separate approval.
 - **T-11c — Static frontend:** migrate the existing visual product and interactions to a Vite React/TypeScript SPA. Preserve landing/one-free-try funnel, editor, eleven languages, account flows, saved drafts and private upload UX.
 - **T-11d — Pages automation:** add a GitHub Actions workflow that installs, tests and builds the frontend, then deploys the static artifact to GitHub Pages. Use repository variables for public API base URL only; never use secrets for values shipped to the browser.
-- **T-11e — Security and integration:** exact-origin CORS, credentialed requests only when needed, secure cookie attributes, CSRF protection, server-side authorization, rate limits, file size/type validation and no raw draft text in logs. Verify browser cookie behavior with the chosen custom domains.
+- **T-11e — Security and integration:** exact-origin CORS, JWT signature/issuer/expiry validation, server-side authorization, rate limits, file size/type validation and no raw draft text in logs. Verify Neon Auth trusted origins and token refresh in supported browsers.
 - **T-11f — Cutover and rollback:** verify production-like auth, session restoration, document CRUD, uploads, anonymous try, editor rewrite, API failures and mobile behavior. Keep the existing Render Next.js service available until the new Pages + BFF flow is accepted. Cutover, DNS changes, Render resource changes and deployments require explicit owner approval.
 
 ### Important hosting constraints
