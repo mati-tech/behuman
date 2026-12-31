@@ -3,57 +3,65 @@
 **Last updated:** 2026-12-31
 
 ## Snapshot
-- T-01 bootstrap merged via PR #1.
-- T-06 web application, Neon integration and Render Blueprint merged via PR #2.
-- T-02 multilingual evaluation protocol merged via PR #6.
-- T-03 conservative analysis API merged via PR #5.
-- T-04 deterministic faithful-rewrite baseline merged via PR #7.
-- T-09 public try-before-signup funnel and API wiring merged via PR #13.
-- Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration:** Architecture (PR #16), API contract (PR #17), Render application API foundation (PR #18), and static frontend + Pages workflow (PR #19) are merged. All four CI jobs pass on `main`. The GitHub Pages workflow has successfully deployed the static frontend. The owner configured `behuman.azizlabs.tech` as the single custom Pages domain; this follow-up fixes the build base path to `/` so assets load from the domain root. The previous `https://mati-tech.github.io/behuman/` project URL is no longer a supported target. The new Render application API is not deployed and the Pages build remains in preview mode until API/Auth public URLs are configured. The custom-domain root-path correction has been merged and deployed successfully. No new Render service, Neon trusted-origin, secret, or DNS changes have been made.
+
+- T-01 through T-10 are implemented or merged as recorded in the task history in [AGENT.md](AGENT.md).
+- Existing Render services remain live: the legacy Next.js site at https://behuman-web.onrender.com and the FastAPI NLP service at https://behuman-api.onrender.com.
+- **T-11a–T-11d are merged.** The API contract, Node/Fastify application API foundation, static React/Vite frontend and GitHub Pages workflow are in `main`.
+- The static frontend is deployed at **https://behuman.azizlabs.tech/**. The Pages workflow uses `VITE_BASE_PATH=/`; the GitHub project URL is not a supported target.
+- **T-11e is the current focus:** verify the API/auth/database/storage integration, strengthen adversarial tests and complete browser end-to-end validation.
+- The new application API is implemented in the repository but **not deployed to Render**. The Pages app remains in preview mode until public API/Auth configuration is supplied.
+- The existing Next.js Render app is unchanged and remains the rollback path. No production cutover has occurred.
+- Recent inspection of the currently connected Render and Neon integrations did not expose the BeHuman services/project recorded in this repository. Treat the hosted resource details below as repository history until the correct accounts are connected and live configuration is re-verified.
+- No new Render service, Neon trusted-origin, production secret, database migration or DNS change was made during the Pages migration.
 
 ## Target architecture
-- **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
-- **Application API:** Node.js + TypeScript service on Render for user-scoped document CRUD, private file operations, rate limits and NLP proxying. The static frontend uses the official Neon Managed Auth browser SDK; the API validates bearer JWTs using the branch's JWKS.
-- **NLP service:** existing Python FastAPI service on Render, retaining `/v1/analyze` and `/v1/rewrite`.
-- **Data/auth/storage:** existing Neon project, Postgres schema, Managed Better Auth and private Object Storage bucket remain in use. No Supabase migration.
-- GitHub Pages cannot host the existing Next.js server component, server actions or route handlers. A static export alone will not preserve current behavior.
 
-## Current infrastructure (existing deployment; not yet migrated)
-- Dedicated Neon project `behuman` exists in AWS Frankfurt (PostgreSQL 17), org `org-dry-firefly-39929896`, project id `round-snow-91647928`, default branch `br-noisy-butterfly-bgezj7v1`.
-- Neon Managed Better Auth is provisioned (email/password sign-up enabled; email verification off); private Object Storage bucket `behuman-user-files` exists.
-- The initial schema migration has been applied to the hosted database: `public.documents` and `public.user_files` with their indexes.
-- Render service `behuman-web` (Node, Frankfurt, free plan, auto-deploy on `main`) is live with `DATABASE_URL`, `NEON_AUTH_*` and `AWS_*` env vars set; storage credentials were issued via a scoped Neon credential.
-- Render service `behuman-api` (Python, Frankfurt, free plan, auto-deploy on `main`) is live at https://behuman-api.onrender.com; it is stateless and uses no secrets or database.
-- `https://behuman-web.onrender.com` is registered as a Neon Auth trusted origin. The future Pages origin will need to be registered and tested before cutover.
-- Optional CORS for the API is configurable via `BEHUMAN_CORS_ORIGINS`; it is unset (locked down) by default. The future browser-facing application backend will require an exact-origin CORS policy if hosted on a different origin.
-- BeHuman does not use Supabase; the owner's unrelated Supabase project remains untouched.
+- **Frontend:** static React 19 + TypeScript + Vite SPA, deployed to GitHub Pages.
+- **Application API:** Node.js + TypeScript + Fastify service on Render for user-scoped document CRUD, private file operations, rate limits and NLP proxying.
+- **NLP service:** existing Python + FastAPI service on Render, retaining `/v1/analyze` and `/v1/rewrite`.
+- **Identity:** Neon Managed Better Auth through the official browser SDK; the application API verifies bearer JWTs against the configured issuer and JWKS.
+- **Data and storage:** Neon PostgreSQL and private Neon Object Storage; privileged access stays server-side. No Supabase migration.
+
+## Current infrastructure recorded in project history
+
+The following values are recorded in prior project documentation and must be re-verified against the correct connected accounts before any hosted change:
+
+- Dedicated Neon project `behuman` in AWS Frankfurt (PostgreSQL 17).
+- Neon Managed Better Auth and private Object Storage bucket `behuman-user-files`.
+- Existing schema tables `public.documents` and `public.user_files`.
+- Legacy Render web service `behuman-web` and NLP service `behuman-api`.
+- Existing frontend URL https://behuman-web.onrender.com and NLP API URL https://behuman-api.onrender.com.
+
+Do not infer that these resources are visible in the currently connected provider accounts or change them without re-verification and explicit approval.
 
 ## Implemented
-- Next.js writing workspace and Neon-backed auth/persistence/upload scaffolding in the current Render web service.
-- FastAPI health, `POST /v1/analyze`, and `POST /v1/rewrite` (T-04) merged to main.
-- Eleven launch language targets, including Afghanistan Dari `prs-AF` distinct from Iranian Persian `fa-IR`.
-- Multilingual evaluation protocol covering provenance, consent, human review, metrics and release gates.
 
-## T-11b Render application API (merged · PR #18)\n- Added `services/app-api`, a Node.js/TypeScript Fastify service.\n- Implemented Neon Auth JWT/JWKS verification, identity endpoint, owner-scoped document CRUD, private S3-compatible file upload/list/download/delete, public rate-limited humanize proxy, exact-origin CORS and safe error responses.\n- Hardened exact-origin allowlist parsing, bearer-header parsing, request IDs, upload filename handling, upload rollback logging and file deletion ordering. NLP proxy requests now forward only validated fields and reject malformed upstream rewrite responses.\n- Added isolated unit tests for CORS parsing, bearer token parsing, UUID validation and filename sanitization. CI runs those tests, typecheck and build. Full JWT/database/storage route integration tests and deployment validation remain open; this code has not been deployed and must not be treated as production-ready.\n\n## T-11a API contract (merged · PR #17)
-- Browser-to-Render API contract is documented in `docs/APP_API_CONTRACT.md`.
-- Neon Managed Auth remains the identity provider and is accessed through the official `@neon/auth` browser SDK. The browser sends short-lived bearer JWTs to the Render application API; the API verifies them against the configured JWKS.
-- The contract covers public rate-limited humanize, authenticated identity, document CRUD, private file upload/download/delete, ownership checks, safe errors and environment variables.
-- The contract is implemented as the baseline for T-11b; automated adversarial coverage remains open. No hosted configuration or trusted-domain changes were made.
+- Next.js writing workspace and original Neon integration in `apps/web`.
+- FastAPI health, analysis and rewrite endpoints in `services/api`.
+- Eleven language targets, including Afghanistan Dari `prs-AF` distinct from Iranian Persian `fa-IR`.
+- Multilingual evaluation protocol and rewrite safety baseline.
+- Browser-to-application API contract in `docs/APP_API_CONTRACT.md`.
+- Node/Fastify service in `services/app-api`: Neon bearer-JWT/JWKS verification, identity endpoint, owner-scoped document CRUD, private file operations, exact-origin CORS, rate limits and NLP proxy.
+- Static Vite/React frontend in `apps/static-web`: landing/editor experience, eleven language choices, styles, anonymous try UX, Neon auth integration, saved-document UI and private-file UI.
+- GitHub Actions workflow to typecheck, test, build and deploy the static frontend to GitHub Pages.
+- Custom-domain base-path fix for `https://behuman.azizlabs.tech/`.
 
-## T-11 migration plan
-1. Inventory all Next.js server-only behavior and specify browser-to-backend API contracts.
-2. Build the Render application backend for auth/session, user-scoped documents, private file authorization and NLP proxying.
-3. (PR #19) Port the frontend to `apps/static-web`, a Vite React/TypeScript SPA. Landing page, three anonymous tries, eleven languages, editor, Neon email auth, saved drafts and private file UX are implemented; live integration remains unverified.
-4. (PR #19) Add GitHub Actions build/test/deploy workflow for GitHub Pages (T-11d); deployment succeeded. Custom-domain follow-up sets `VITE_BASE_PATH=/` for `behuman.azizlabs.tech`.
-5. Complete security tests for exact-origin CORS, JWT validation, server-side authorization, rate limits and upload validation.
-6. Run end-to-end regression tests and document rollback before any owner-approved cutover.
+## Current task: T-11e — Integration and security validation
+
+1. Reconnect the correct Render and Neon accounts and verify the existing BeHuman resources.
+2. Confirm the Neon schema, Auth issuer/JWKS values and private Object Storage endpoint/bucket.
+3. Add adversarial route/integration tests for invalid and expired tokens, wrong issuer, cross-user access, CORS rejection, upload limits/rollback, file deletion and NLP failures.
+4. Deploy the application API only after explicit owner approval and configure server-only environment variables.
+5. Configure exact-origin CORS and Neon Auth trusted origins after confirming the final origins.
+6. Set the public GitHub repository variables `BEHUMAN_APP_API_URL` and `BEHUMAN_NEON_AUTH_URL`, then redeploy Pages.
+7. Browser-test sign-up, sign-in, session restoration, document CRUD, private file upload/download/delete, anonymous try and humanize flow.
+8. Keep the existing Next.js Render service until the new architecture is accepted and cutover is explicitly approved.
 
 ## Validation gaps and launch gates
-- Current live auth, persistence and upload flows still need a browser smoke test.
-- Email verification is off and a shared Neon Auth email sender is in use; configure production SMTP and enable verification before a real public launch.
-- T-04 is intentionally English-only and rule-based; it is not a general paraphraser or production humanizer.
-- The rewrite baseline is deliberately narrow; broader coverage remains future work (T-05, T-07).
-- T-11b API foundation is merged with isolated security-helper tests, typecheck and build in CI. Full JWT/database/storage route integration tests remain pending. T-11c static frontend and T-11d Pages deployment are implemented at the custom domain; root-path correction is deployed. Production cutover remains blocked on app API deployment, Neon Auth/CORS configuration and end-to-end validation.
-- Cross-origin cookie behavior depends on the final custom domain. Do not select cookie/CORS settings until the frontend and API origins are known and browser-tested.
-- Production deployment, DNS changes, Render resource changes, hosted migrations and secret changes remain owner-gated.
+
+- Application API route-level adversarial and live integration coverage is incomplete; current CI typecheck/build alone is not sufficient for production readiness.
+- New Pages frontend auth, saved documents and file operations are not yet verified end-to-end.
+- Email verification is off and production SMTP configuration remains a launch consideration; verify the current Neon Auth configuration before public launch.
+- T-04 rewrite behavior is a deliberately narrow English-only deterministic baseline; it is not yet a broad multilingual humanizer.
+- Per-language quality and Afghanistan Dari evaluation remain open.
+- Production deployment, hosted resource changes, database migrations, DNS and secret changes remain owner-gated.
