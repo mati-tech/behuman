@@ -28,15 +28,15 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Repository bootstrap | 🟢 Complete | README.md, AGENT.md |
 | NLP analysis API | 🟢 Merged (T-03 / PR #5) | services/api/src/behuman_api |
 | Rewrite engine | 🟢 Deterministic baseline (T-04) + optional model path (T-10, off until a key is set) | services/api/src/behuman_api/rewrite.py, llm_rewrite.py |
-| Existing Next.js web app | 🟢 Merged (T-06 / PR #2); deployed to Render; migration to static frontend planned | apps/web |
-| Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired in existing Next.js app; migration to Render BFF pending | apps/web, database/migrations |
+| Existing Next.js web app | 🟢 Merged (T-06 / PR #2); deployed to Render; static frontend deployed; application API integration and cutover pending | apps/web |
+| Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired in existing Next.js app; new static frontend and Render application API integration pending | apps/web, database/migrations |
 | Deployment | 🟢 Legacy Render web/API live; static frontend deployed at `https://behuman.azizlabs.tech/`; replacement app API deployment pending | .github/workflows/pages.yml, render.yaml |
 | CI and tests | 🟢 API helper tests, frontend tests, typechecks and builds run in GitHub Actions | .github/workflows/ci.yml |
 | Static frontend migration | 🟢 T-11c/T-11d implemented and Pages deployment live; T-11e integration/security validation in progress | apps/static-web, services/app-api |
 
 ## §3 Architecture
 ### Chosen stack
-- **Frontend:** React + TypeScript static SPA (Vite proposed) built to `dist/` and deployed to GitHub Pages. Browser code uses public configuration only.
+- **Frontend:** React + TypeScript static SPA (Vite, implemented in `apps/static-web`) built to `dist/` and deployed to GitHub Pages. Browser code uses public configuration only.
 - **Application API:** Node.js + TypeScript service on Render for authenticated document CRUD, private upload/download authorization and NLP proxying. Neon Managed Better Auth remains the identity provider and is called by the official browser SDK; the API validates short-lived bearer JWTs against the configured Neon Auth JWKS. The API alone accesses Neon Postgres and private Object Storage.
 - **NLP API:** Python 3.12+, FastAPI, Pydantic; Hugging Face Transformers for experiments; Pytest, Ruff and mypy. Hosted on Render and called by the application backend (or through a narrowly scoped public API contract if required).
 - **Data/auth/storage:** Neon Managed Better Auth, Neon Postgres and private Neon Object Storage. Query Postgres only from trusted server-side handlers after checking the auth session; keep credentials in server environment variables.
