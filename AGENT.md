@@ -30,9 +30,9 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Rewrite engine | 🟢 Deterministic baseline (T-04) + optional model path (T-10, off until a key is set) | services/api/src/behuman_api/rewrite.py, llm_rewrite.py |
 | Existing Next.js web app | 🟢 Merged (T-06 / PR #2); deployed to Render; migration to static frontend planned | apps/web |
 | Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired in existing Next.js app; migration to Render BFF pending | apps/web, database/migrations |
-| Deployment | 🟢 Existing web (https://behuman-web.onrender.com) and API (https://behuman-api.onrender.com) live on Render; GitHub Pages target not yet deployed | render.yaml |
+| Deployment | 🟢 Existing Render web/API live; GitHub Pages workflow added in PR #19, first deployment pending | .github/workflows/pages.yml |
 | CI and tests | 🟢 Existing checks | .github/workflows/ci.yml |
-| Static frontend migration | 🟡 T-11 in progress; T-11b API foundation on PR branch | apps/frontend (planned), services/app-api |
+| Static frontend migration | 🟡 T-11c implementation and Pages workflow in PR #19; live integration pending | apps/static-web, services/app-api |
 
 ## §3 Architecture
 ### Chosen stack
@@ -142,8 +142,9 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Accept:** Disabled by default (no key → deterministic behavior unchanged); candidates must pass preservation gates (numbers, links/emails, length ratio, script consistency); responses report `method` and `no_external_generation`; prompt forbids detector evasion; contract doc and `.env.example` updated; lint, format, mypy, tests and CI green. **Owner action to activate:** choose a no-training provider and set the env vars on `behuman-api`.
 
 ### T-11 — GitHub Pages static frontend and Render application backend
-- **Status:** In progress · architecture and API contract phase
-- **Branches:** `docs/T-11-github-pages-frontend`, `docs/T-11a-api-contract`, `feat/T-11b-render-app-api`
+- **Status:** In progress · T-11a and T-11b merged; T-11c active
+- **Branches:** `docs/T-11-github-pages-frontend`, `docs/T-11a-api-contract`, `feat/T-11b-render-app-api`, `feat/T-11c-static-frontend`
 - **Description:** Replace the Render-hosted Next.js frontend with a GitHub Pages static React/TypeScript frontend and move all server-only Next.js behavior into a Render-hosted application backend. Keep the existing FastAPI NLP service on Render and retain Neon Auth, Postgres and private Object Storage.
 - **Contract:** `docs/APP_API_CONTRACT.md` defines the API surface, Neon Managed Auth browser flow, JWT validation, resource ownership, file handling, errors and environment variables.\n- **T-11b:** Initial Node.js/Fastify API implementation is in `services/app-api`; it includes JWT/JWKS verification, user-scoped document CRUD, private file upload/download/delete, exact-origin CORS, rate limits and the NLP proxy. CI typecheck/build is being added; implementation is not yet validated or deployed.
+- **T-11c active:** Port the landing/try funnel, Neon Auth email flows, editor, document persistence and private file UX into `apps/static-web` using Vite + React + TypeScript. Keep the existing Next.js app unchanged.
 - **Accept:** Static Pages build contains no secrets or server-only code; GitHub Actions deploys the static artifact; Render application API validates Neon bearer JWTs and provides user-scoped document CRUD, private upload/download authorization and NLP integration; exact-origin CORS, rate limits and authorization are tested; all existing product flows and eleven language choices are preserved; migration and rollback are documented; no live cutover until owner approval.
