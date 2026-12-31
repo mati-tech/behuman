@@ -44,7 +44,7 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Fix idea:** Manually smoke-test sign-up → save document → upload file, and confirm rows land in `public.documents` / `public.user_files` and objects in the `behuman-user-files` bucket.
 - **Status:** Open
 
-- **Production SMTP gate:** Email verification is off and a shared Neon Auth email sender is in use. Configure a production SMTP provider and enable email verification before a real public launch.
+- **Production SMTP gate:** Email verification is off and a shared Neon Auth email sender is in use. Configure a production SMTP provider and enable verification before a real public launch.
 
 ## IMP-007 — Rewrite baseline coverage is very narrow
 - **Severity:** Medium
@@ -52,3 +52,17 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Finding:** The web app is now wired to the API (server-side via `BEHUMAN_API_URL`), but the deterministic rewrite baseline has only a few English phrase rules and returns most inputs unchanged. A visitor's first impression of "Humanize" will often be "no change", which undersells the product.
 - **Fix idea:** Expand reviewed English rules and, after T-05/T-07, introduce a provider-neutral model-backed rewrite path with preservation gates. Keep the honest "kept original" note when no safe change is found.
 - **Status:** Open
+
+## IMP-008 — Existing Next.js frontend cannot be deployed directly to GitHub Pages
+- **Severity:** High
+- **Where:** `apps/web/src/app/page.tsx`, `apps/web/src/app/actions.ts`, `apps/web/src/lib/auth/server.ts`, `apps/web/src/lib/db.ts`, `apps/web/app/api`
+- **Finding:** The current frontend depends on an async Next.js server component, Server Actions, server-side Neon Auth/session handling, direct Postgres access and server-side file operations. GitHub Pages only serves static assets; enabling static export or adding a Pages workflow alone would break sign-in, saved documents, uploads and the server-side NLP proxy.
+- **Fix idea:** Move trusted server behavior to a Render-hosted application backend, migrate the UI to a static React/TypeScript SPA, and make the browser use typed HTTPS APIs. Keep Neon credentials and private storage access exclusively on the backend. Preserve the existing Render web deployment until the replacement passes end-to-end tests.
+- **Status:** Open · T-11
+
+## IMP-009 — Browser authentication across GitHub Pages and Render needs explicit origin design
+- **Severity:** High
+- **Where:** Proposed GitHub Pages frontend and Render application backend
+- **Finding:** Browser requests from a Pages origin to a Render API are cross-origin. Cookie-based sessions may be blocked or behave differently depending on the final custom domains, cookie `SameSite`/ `Secure` attributes, CORS credential settings and browser privacy controls. A wildcard CORS policy is not safe for credentialed requests.
+- **Fix idea:** Decide the final frontend and API hostnames before implementation. Prefer an API hostname under the same registrable domain as the Pages custom domain where possible. Allow only the exact production and approved preview origins, enable credentials only where required, add CSRF protection, and verify sign-in/session refresh/logout in supported browsers.
+- **Status:** Open · T-11
