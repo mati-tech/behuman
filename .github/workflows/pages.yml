@@ -47,7 +47,7 @@ jobs:
         working-directory: apps/static-web
         run: npm run build
         env:
-          VITE_BASE_PATH: /behuman/
+          VITE_BASE_PATH: /
           VITE_API_BASE_URL: ${{ vars.BEHUMAN_APP_API_URL }}
           VITE_NEON_AUTH_URL: ${{ vars.BEHUMAN_NEON_AUTH_URL }}
       - name: Upload Pages artifact

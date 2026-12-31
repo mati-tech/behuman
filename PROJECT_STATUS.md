@@ -10,7 +10,7 @@
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
 - T-09 public try-before-signup funnel and API wiring merged via PR #13.
 - Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration:** Architecture (PR #16), API contract (PR #17), Render application API foundation (PR #18), and static frontend + Pages workflow (PR #19) are merged. All four CI jobs pass on `main`. The first Pages workflow run stopped because GitHub Pages has not yet been enabled for this repository; set Settings → Pages → Source to GitHub Actions, then rerun the workflow. The new Render application API is not deployed and the Pages build is intentionally in preview mode until API/Auth public URLs are configured. No Render service, Neon trusted-origin, secret, or DNS changes have been made.
+- **T-11 migration:** Architecture (PR #16), API contract (PR #17), Render application API foundation (PR #18), and static frontend + Pages workflow (PR #19) are merged. All four CI jobs pass on `main`. The GitHub Pages workflow has successfully deployed the static frontend. The owner configured `behuman.azizlabs.tech` as the single custom Pages domain; this follow-up fixes the build base path to `/` so assets load from the domain root. The previous `https://mati-tech.github.io/behuman/` project URL is no longer a supported target. The new Render application API is not deployed and the Pages build remains in preview mode until API/Auth public URLs are configured. No Render service, Neon trusted-origin, secret, or DNS changes have been made.
 
 ## Target architecture
 - **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
@@ -45,7 +45,7 @@
 1. Inventory all Next.js server-only behavior and specify browser-to-backend API contracts.
 2. Build the Render application backend for auth/session, user-scoped documents, private file authorization and NLP proxying.
 3. (PR #19) Port the frontend to `apps/static-web`, a Vite React/TypeScript SPA. Landing page, three anonymous tries, eleven languages, editor, Neon email auth, saved drafts and private file UX are implemented; live integration remains unverified.
-4. (PR #19) Add GitHub Actions build/test/deploy workflow for GitHub Pages (T-11d); first deployment awaits merge and workflow execution.
+4. (PR #19) Add GitHub Actions build/test/deploy workflow for GitHub Pages (T-11d); deployment succeeded. Custom-domain follow-up sets `VITE_BASE_PATH=/` for `behuman.azizlabs.tech`.
 5. Complete security tests for exact-origin CORS, JWT validation, server-side authorization, rate limits and upload validation.
 6. Run end-to-end regression tests and document rollback before any owner-approved cutover.
 
@@ -54,6 +54,6 @@
 - Email verification is off and a shared Neon Auth email sender is in use; configure production SMTP and enable verification before a real public launch.
 - T-04 is intentionally English-only and rule-based; it is not a general paraphraser or production humanizer.
 - The rewrite baseline is deliberately narrow; broader coverage remains future work (T-05, T-07).
-- T-11b API foundation is merged; CI typecheck/build passed, but adversarial integration tests remain pending. T-11c static frontend is under implementation; Pages deployment workflow and production cutover are not implemented.
+- T-11b API foundation is merged; CI typecheck/build passed, but adversarial integration tests remain pending. T-11c static frontend and T-11d Pages deployment are implemented; custom-domain root-path correction is in progress. Production cutover remains blocked on API/Auth integration and end-to-end validation.
 - Cross-origin cookie behavior depends on the final custom domain. Do not select cookie/CORS settings until the frontend and API origins are known and browser-tested.
 - Production deployment, DNS changes, Render resource changes, hosted migrations and secret changes remain owner-gated.
