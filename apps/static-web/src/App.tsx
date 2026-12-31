@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, ChangeEvent } from "react";
 import { authClient, authConfigured } from "./auth";
 import { api, type Document, type Language, type Rewrite, type Style } from "./api";
 import { languages, styles } from "./languages";
@@ -50,7 +51,7 @@ export default function App() {
 
   const words = useMemo(() => text.trim() ? text.trim().split(/\s+/).length : 0, [text]);
 
-  async function submitAuth(event: React.FormEvent) {
+  async function submitAuth(event: FormEvent) {
     event.preventDefault();
     if (!authClient) return;
     setAuthBusy(true); setAuthMessage("");
@@ -99,7 +100,7 @@ export default function App() {
     } catch (e) { setNotice(e instanceof Error ? e.message : "Could not save your draft."); }
   }
 
-  async function uploadFile(event: React.ChangeEvent<HTMLInputElement>) {
+  async function uploadFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; if (!file) return;
     if (file.size > 10 * 1024 * 1024) { setNotice("Files must be 10 MB or smaller."); event.target.value = ""; return; }
     try { await api.upload(file); setFiles(await api.files()); setNotice("File uploaded to private storage."); }
