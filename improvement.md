@@ -66,3 +66,11 @@ Only unresolved bugs, technical debt and risks belong here. Remove findings when
 - **Finding:** Browser requests from a Pages origin to a Render API are cross-origin. Cookie-based sessions may be blocked or behave differently depending on the final custom domains, cookie `SameSite`/ `Secure` attributes, CORS credential settings and browser privacy controls. A wildcard CORS policy is not safe for credentialed requests.
 - **Fix idea:** Decide the final frontend and API hostnames before implementation. Prefer an API hostname under the same registrable domain as the Pages custom domain where possible. Allow only the exact production and approved preview origins, enable credentials only where required, add CSRF protection, and verify sign-in/session refresh/logout in supported browsers.
 - **Status:** Open · T-11
+
+
+## IMP-010 — Browser-to-application API security contract needs implementation
+- **Severity:** High
+- **Where:** Proposed static frontend and Render application API
+- **Finding:** Moving the current server actions to a separate Render service changes the trust boundary. The browser must not be trusted to provide a user ID, document ownership, storage object key or file metadata. The current Next.js implementation obtains the session server-side; that behavior must be replaced with server-side verification of Neon Managed Auth bearer JWTs.
+- **Fix idea:** Implement the contract in `docs/APP_API_CONTRACT.md`: use the official Neon browser SDK, validate JWT signatures against the matching Neon Auth JWKS and issuer, derive user identity only from verified claims, enforce owner-scoped SQL/object access, exact-origin CORS and server-side rate limits. Add adversarial cross-user tests before cutover.
+- **Status:** Open · T-11a/T-11b

@@ -37,7 +37,7 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 ## §3 Architecture
 ### Chosen stack
 - **Frontend:** React + TypeScript static SPA (Vite proposed) built to `dist/` and deployed to GitHub Pages. Browser code uses public configuration only.
-- **Application backend / BFF:** Node.js + TypeScript service on Render, retaining the existing Neon Managed Better Auth integration and providing authenticated document CRUD and upload/download authorization. It is the only web-facing component allowed to access Neon Postgres and private Object Storage.
+- **Application API:** Node.js + TypeScript service on Render for authenticated document CRUD, private upload/download authorization and NLP proxying. Neon Managed Better Auth remains the identity provider and is called by the official browser SDK; the API validates short-lived bearer JWTs against the configured Neon Auth JWKS. The API alone accesses Neon Postgres and private Object Storage.
 - **NLP API:** Python 3.12+, FastAPI, Pydantic; Hugging Face Transformers for experiments; Pytest, Ruff and mypy. Hosted on Render and called by the application backend (or through a narrowly scoped public API contract if required).
 - **Data/auth/storage:** Neon Managed Better Auth, Neon Postgres and private Neon Object Storage. Query Postgres only from trusted server-side handlers after checking the auth session; keep credentials in server environment variables.
 - **Delivery:** Docker and GitHub Actions. Keep local development possible without paid credentials.
@@ -53,7 +53,7 @@ Start with deterministic, testable pipeline contracts and baseline rules. Benchm
 - GitHub Pages serves only compiled HTML, CSS, JavaScript and public assets. It cannot run Next.js server rendering, Server Actions, API routes or secret-bearing code.
 - The browser calls a Render application backend over HTTPS. The backend owns auth/session verification, user-scoped document operations, upload authorization and any privileged database/storage access.
 - Keep the FastAPI NLP service separate on Render. Do not move database or storage credentials into the browser.
-- Configure exact allowed frontend origins, credentialed CORS where cookies are used, secure cookie attributes and CSRF protections. Prefer a custom API hostname under the same registrable domain as the Pages custom domain to reduce cross-site cookie friction; validate the actual domain and browser behavior before choosing cookie settings.
+- Configure exact allowed frontend origins and bearer-token CORS; do not use wildcard origins. The frontend obtains tokens through the official Neon Auth client and sends Authorization bearer tokens to the Render API. Validate issuer, signature, expiry and user identity server-side. Protect against XSS and never store tokens in application localStorage. CSRF is not the primary control for explicit bearer-token requests; revisit if cookie-authenticated endpoints are introduced.
 - Preserve the anonymous one-free-try funnel as a product experience, not a security boundary. Enforce rate limits and abuse controls on the server.
 - Preserve all eleven language targets, editor functionality, account flows, saved documents and private uploads. Do not cut over until end-to-end tests pass.
 
@@ -142,7 +142,8 @@ Claim a task here before work. Check open PRs and latest main before each task. 
 - **Accept:** Disabled by default (no key → deterministic behavior unchanged); candidates must pass preservation gates (numbers, links/emails, length ratio, script consistency); responses report `method` and `no_external_generation`; prompt forbids detector evasion; contract doc and `.env.example` updated; lint, format, mypy, tests and CI green. **Owner action to activate:** choose a no-training provider and set the env vars on `behuman-api`.
 
 ### T-11 — GitHub Pages static frontend and Render application backend
-- **Status:** In progress · documentation/architecture phase
+- **Status:** In progress · architecture and API contract phase
 - **Branch:** `docs/T-11-github-pages-frontend`
 - **Description:** Replace the Render-hosted Next.js frontend with a GitHub Pages static React/TypeScript frontend and move all server-only Next.js behavior into a Render-hosted application backend. Keep the existing FastAPI NLP service on Render and retain Neon Auth, Postgres and private Object Storage.
-- **Accept:** Static Pages build contains no secrets or server-only code; GitHub Actions deploys the static artifact; Render backend provides secure auth/session, user-scoped document CRUD, private upload/download authorization and NLP integration; exact-origin CORS/CSRF/rate-limit protections are tested; all existing product flows and eleven language choices are preserved; migration and rollback are documented; no live cutover until owner approval.
+- **Contract:** See `docs/APP_API_CONTRACT.md` for the proposed API surface, Neon Managed Auth browser flow, JWT validation, resource ownership, file handling, errors and environment variables.
+- **Accept:** Static Pages build contains no secrets or server-only code; GitHub Actions deploys the static artifact; Render application API validates Neon bearer JWTs and provides user-scoped document CRUD, private upload/download authorization and NLP integration; exact-origin CORS, rate limits and authorization are tested; all existing product flows and eleven language choices are preserved; migration and rollback are documented; no live cutover until owner approval.
