@@ -47,3 +47,19 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ci-storage-secret
           AWS_ENDPOINT_URL_S3: https://example.neon.tech/storage
           AWS_REGION: eu-central-1
+
+  app-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/app-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: services/app-api/package-lock.json
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
