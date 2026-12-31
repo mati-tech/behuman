@@ -14,6 +14,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [text, setText] = useState("");
@@ -23,7 +24,6 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [freeUsed, setFreeUsed] = useState(() => localStorage.getItem(FREE_TRY_KEY) === "1");
-  const [gate, setGate] = useState(false);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [files, setFiles] = useState<FileItem[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -57,7 +57,7 @@ export default function App() {
     setAuthBusy(true); setAuthMessage("");
     try {
       const result = authMode === "signup"
-        ? await authClient.signUp.email({ email, password })
+        ? await authClient.signUp.email({ email, password, name: displayName })
         : await authClient.signIn.email({ email, password });
       if (result.error) throw new Error(result.error.message || "Authentication failed.");
       const session = await authClient.getSession();
@@ -159,6 +159,7 @@ export default function App() {
       {!authConfigured && <div className="notice">Authentication is not configured in this preview. Set the public Neon Auth URL before testing account access.</div>}
       {authMessage && <div className="notice">{authMessage}</div>}
       <form onSubmit={submitAuth}>
+        {authMode === "signup" && <label>Name<input type="text" required autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>}
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" minLength={8} required autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button className="primary-button" disabled={!authConfigured || authBusy}>{authBusy ? "Please wait…" : authMode === "signup" ? "Create free account" : "Sign in"}</button>
