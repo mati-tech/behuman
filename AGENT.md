@@ -30,9 +30,9 @@ Launch languages: English (en), Mandarin Chinese (zh), Hindi (hi), Spanish (es),
 | Rewrite engine | 🟢 Deterministic baseline (T-04) + optional model path (T-10, off until a key is set) | services/api/src/behuman_api/rewrite.py, llm_rewrite.py |
 | Existing Next.js web app | 🟢 Merged (T-06 / PR #2); deployed to Render; migration to static frontend planned | apps/web |
 | Persistence/auth | 🟢 Hosted migration applied; auth/DB/storage wired in existing Next.js app; migration to Render BFF pending | apps/web, database/migrations |
-| Deployment | 🟢 Existing web (https://behuman-web.onrender.com) and API (https://behuman-api.onrender.com) live on Render; GitHub Pages target not yet deployed | render.yaml |
+| Deployment | 🟢 Existing Render web/API live; GitHub Pages workflow added in PR #19, first deployment pending | .github/workflows/pages.yml |
 | CI and tests | 🟢 Existing checks | .github/workflows/ci.yml |
-| Static frontend migration | 🟡 T-11c claimed; Vite SPA implementation in progress | apps/static-web, services/app-api |
+| Static frontend migration | 🟡 T-11c implementation and Pages workflow in PR #19; live integration pending | apps/static-web, services/app-api |
 
 ## §3 Architecture
 ### Chosen stack
