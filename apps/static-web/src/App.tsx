@@ -4,7 +4,8 @@ import { authClient, authConfigured } from "./auth";
 import { api, type Document, type Language, type Rewrite, type Style } from "./api";
 import { languages, styles } from "./languages";
 
-const FREE_TRY_KEY = "behuman_free_try_used";
+const FREE_TRY_KEY = "behuman_free_tries_used";
+const FREE_TRIAL_LIMIT = 3;
 type User = { id: string; email: string };
 type FileItem = { id: string; file_name: string; size_bytes: number; created_at: string };
 
@@ -23,7 +24,7 @@ export default function App() {
   const [result, setResult] = useState<Rewrite | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [freeUsed, setFreeUsed] = useState(() => localStorage.getItem(FREE_TRY_KEY) === "1");
+  const [freeUsed, setFreeUsed] = useState(() => Number(localStorage.getItem(FREE_TRY_KEY) || "0"));
   const [documents, setDocuments] = useState<Document[]>([]);
   const [files, setFiles] = useState<FileItem[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -74,12 +75,12 @@ export default function App() {
 
   async function humanize() {
     if (!text.trim() || busy) return;
-    if (!user && freeUsed) return;
+    if (!user && freeUsed >= FREE_TRIAL_LIMIT) return;
     setBusy(true); setResult(null); setNotice("Refining your text…");
     try {
       const value = await api.humanize(text, language, style);
       setResult(value);
-      if (!user && value.ok) { localStorage.setItem(FREE_TRY_KEY, "1"); setFreeUsed(true); }
+      if (!user && value.ok) { const nextCount = freeUsed + 1; localStorage.setItem(FREE_TRY_KEY, String(nextCount)); setFreeUsed(nextCount); }
       setNotice(value.changed ? "Review the suggestion before applying it." : "No safe change was found; your original text is unchanged.");
     } catch (e) { setNotice(e instanceof Error ? e.message : "The rewriting service is unavailable."); }
     finally { setBusy(false); }
@@ -146,8 +147,8 @@ export default function App() {
           <div className="text-pane"><span>Suggested result {result?.changed && <small className="status">REFINED</small>}</span><div className="output">{busy ? <p className="muted">Working on it…</p> : result?.ok ? result.rewrittenText : <p className="muted">Your refined text will appear here.</p>}</div></div>
         </div>
         {result?.ok && <div className="notes">{result.analysis && <span>{result.analysis.wordCount} words · {result.analysis.sentenceCount} sentences{result.analysis.languageLabel ? ` · ${result.analysis.languageLabel}` : ""}</span>}{result.notes.map((note,i) => <span key={i}>{note}</span>)}</div>}
-        <div className="actions"><button className="primary-button" disabled={busy || !text.trim()} onClick={humanize}>{busy ? "Humanizing…" : "Humanize text"}</button>{result?.ok && result.changed && <button className="secondary-button" onClick={() => { setText(result.rewrittenText); setResult(null); setNotice("Applied suggestion. Save your draft to keep it."); }}>Apply suggestion</button>}<span className="muted">{notice || (user ? "Your writing stays private to your account." : user === null && freeUsed ? "Your free try has been used." : "One free try — no account needed.")}</span></div>
-        {!user && freeUsed && <div className="gate"><strong>Your free try has been used.</strong><p>Create a free account to humanize more text and save drafts privately.</p><a className="primary-button" href="#account">Create a free account</a></div>}
+        <div className="actions"><button className="primary-button" disabled={busy || !text.trim()} onClick={humanize}>{busy ? "Humanizing…" : "Humanize text"}</button>{result?.ok && result.changed && <button className="secondary-button" onClick={() => { setText(result.rewrittenText); setResult(null); setNotice("Applied suggestion. Save your draft to keep it."); }}>Apply suggestion</button>}<span className="muted">{notice || (user ? "Your writing stays private to your account." : user === null && freeUsed >= FREE_TRIAL_LIMIT ? "Your free tries have been used." : `${FREE_TRIAL_LIMIT - freeUsed} free tries remaining — no account needed.`)}</span></div>
+        {!user && freeUsed >= FREE_TRIAL_LIMIT && <div className="gate"><strong>Your free tries have been used.</strong><p>Create a free account to humanize more text and save drafts privately.</p><a className="primary-button" href="#account">Create a free account</a></div>}
         {!user && <p className="privacy">We do not promise to fool AI detectors. Your text is not used for model training without explicit consent.</p>}
         {user && <section className="files"><div><strong>Private files</strong><small>Upload and manage your files · 10 MB maximum</small></div><input type="file" onChange={uploadFile} /><ul>{files.map(file => <li key={file.id}><button className="file-link" onClick={() => api.download(file.id)}>{file.file_name}</button><span>{Math.ceil(file.size_bytes / 1024)} KB</span><button className="remove" onClick={() => removeFile(file.id)} aria-label={`Delete ${file.file_name}`}>×</button></li>)}</ul></section>}
       </div>
