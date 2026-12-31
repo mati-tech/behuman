@@ -74,7 +74,7 @@ export default function App() {
 
   async function humanize() {
     if (!text.trim() || busy) return;
-    if (!user && freeUsed) { setGate(true); return; }
+    if (!user && freeUsed) return;
     setBusy(true); setResult(null); setNotice("Refining your text…");
     try {
       const value = await api.humanize(text, language, style);
