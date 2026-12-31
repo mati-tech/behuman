@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { authClient, authConfigured } from "./auth";
-import { api, type Document, type Language, type Rewrite, type Style } from "./api";
+import { api, apiConfigured, type Document, type Language, type Rewrite, type Style } from "./api";
 import { languages, styles } from "./languages";
 
 const FREE_TRY_KEY = "behuman_free_tries_used";
@@ -138,6 +138,7 @@ export default function App() {
       <div className="editor">
         {user && <div className="editor-head"><div><span className="eyebrow">WRITING STUDIO</span><h2>Make every word feel like yours.</h2></div><button className="secondary-button" onClick={saveDraft}>Save draft</button></div>}
         {user && <input className="title-field" value={title} onChange={e => setTitle(e.target.value)} aria-label="Document title" />}
+        {!apiConfigured && <div className="notice">Public preview: text refinement, sign-in and private workspace features will activate after the Render API and Neon Auth are connected.</div>}
         <div className="select-row">
           <label>Language<select value={language} onChange={e => setLanguage(e.target.value as Language)}>{languages.map(x => <option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
           <label>Writing style<select value={style} onChange={e => setStyle(e.target.value as Style)}>{styles.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
@@ -147,7 +148,7 @@ export default function App() {
           <div className="text-pane"><span>Suggested result {result?.changed && <small className="status">REFINED</small>}</span><div className="output">{busy ? <p className="muted">Working on it…</p> : result?.ok ? result.rewrittenText : <p className="muted">Your refined text will appear here.</p>}</div></div>
         </div>
         {result?.ok && <div className="notes">{result.analysis && <span>{result.analysis.wordCount} words · {result.analysis.sentenceCount} sentences{result.analysis.languageLabel ? ` · ${result.analysis.languageLabel}` : ""}</span>}{result.notes.map((note,i) => <span key={i}>{note}</span>)}</div>}
-        <div className="actions"><button className="primary-button" disabled={busy || !text.trim()} onClick={humanize}>{busy ? "Humanizing…" : "Humanize text"}</button>{result?.ok && result.changed && <button className="secondary-button" onClick={() => { setText(result.rewrittenText); setResult(null); setNotice("Applied suggestion. Save your draft to keep it."); }}>Apply suggestion</button>}<span className="muted">{notice || (user ? "Your writing stays private to your account." : user === null && freeUsed >= FREE_TRIAL_LIMIT ? "Your free tries have been used." : `${FREE_TRIAL_LIMIT - freeUsed} free tries remaining — no account needed.`)}</span></div>
+        <div className="actions"><button className="primary-button" disabled={!apiConfigured || busy || !text.trim()} onClick={humanize}>{busy ? "Humanizing…" : "Humanize text"}</button>{result?.ok && result.changed && <button className="secondary-button" onClick={() => { setText(result.rewrittenText); setResult(null); setNotice("Applied suggestion. Save your draft to keep it."); }}>Apply suggestion</button>}<span className="muted">{notice || (user ? "Your writing stays private to your account." : user === null && freeUsed >= FREE_TRIAL_LIMIT ? "Your free tries have been used." : `${FREE_TRIAL_LIMIT - freeUsed} free tries remaining — no account needed.`)}</span></div>
         {!user && freeUsed >= FREE_TRIAL_LIMIT && <div className="gate"><strong>Your free tries have been used.</strong><p>Create a free account to humanize more text and save drafts privately.</p><a className="primary-button" href="#account">Create a free account</a></div>}
         {!user && <p className="privacy">We do not promise to fool AI detectors. Your text is not used for model training without explicit consent.</p>}
         {user && <section className="files"><div><strong>Private files</strong><small>Upload and manage your files · 10 MB maximum</small></div><input type="file" onChange={uploadFile} /><ul>{files.map(file => <li key={file.id}><button className="file-link" onClick={() => api.download(file.id)}>{file.file_name}</button><span>{Math.ceil(file.size_bytes / 1024)} KB</span><button className="remove" onClick={() => removeFile(file.id)} aria-label={`Delete ${file.file_name}`}>×</button></li>)}</ul></section>}
