@@ -10,7 +10,7 @@
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
 - T-09 public try-before-signup funnel and API wiring merged via PR #13.
 - Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration:** Architecture (PR #16), API contract (PR #17), and Render application API foundation (PR #18) are merged. Static frontend implementation and the GitHub Pages workflow are in PR #19; the four CI jobs have passed on the pre-deployment baseline. Pages deployment is pending merge and first workflow run. No Render service, Neon trusted-origin, secret, or DNS changes have been made.
+- **T-11 migration:** Architecture (PR #16), API contract (PR #17), Render application API foundation (PR #18), and static frontend + Pages workflow (PR #19) are merged. All four CI jobs pass on `main`. The first Pages workflow run stopped because GitHub Pages has not yet been enabled for this repository; set Settings → Pages → Source to GitHub Actions, then rerun the workflow. The new Render application API is not deployed and the Pages build is intentionally in preview mode until API/Auth public URLs are configured. No Render service, Neon trusted-origin, secret, or DNS changes have been made.
 
 ## Target architecture
 - **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
