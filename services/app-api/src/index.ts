@@ -151,7 +151,7 @@ app.delete<{ Params: { id: string } }>("/v1/files/:id", async (request, reply) =
 });
 
 app.setErrorHandler((err, request, reply) => {
-  if (err.statusCode === 413) return reply.code(413).send(error("too_large","Request is too large.",request.requestId));
+  if (typeof err === "object" && err !== null && "statusCode" in err && err.statusCode === 413) return reply.code(413).send(error("too_large","Request is too large.",request.requestId));
   request.log.error({ err, requestId: request.requestId }, "Application API request failed");
   return reply.code(500).send(error("internal_error","An unexpected error occurred.",request.requestId));
 });
