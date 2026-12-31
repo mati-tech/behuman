@@ -10,7 +10,7 @@
 - T-04 deterministic faithful-rewrite baseline merged via PR #7.
 - T-09 public try-before-signup funnel and API wiring merged via PR #13.
 - Existing services are deployed on Render: the Next.js web app at https://behuman-web.onrender.com and the FastAPI service at https://behuman-api.onrender.com.
-- **T-11 migration approved in principle.** Architecture (PR #16), API contract (PR #17), and Render application API foundation (PR #18) are merged. T-11c static frontend migration is active on `feat/T-11c-static-frontend`; no deployment or hosted configuration changes have been made.
+- **T-11 migration:** Architecture (PR #16), API contract (PR #17), and Render application API foundation (PR #18) are merged. Static frontend implementation and the GitHub Pages workflow are in PR #19; the four CI jobs have passed on the pre-deployment baseline. Pages deployment is pending merge and first workflow run. No Render service, Neon trusted-origin, secret, or DNS changes have been made.
 
 ## Target architecture
 - **Frontend:** static React + TypeScript SPA (Vite proposed), deployed by GitHub Actions to GitHub Pages.
@@ -44,8 +44,8 @@
 ## T-11 migration plan
 1. Inventory all Next.js server-only behavior and specify browser-to-backend API contracts.
 2. Build the Render application backend for auth/session, user-scoped documents, private file authorization and NLP proxying.
-3. (Active) Port the existing frontend UI and flows to `apps/static-web`, a Vite React/TypeScript SPA. Initial landing, anonymous try, Neon email auth, editor, saved drafts and private file UX are being implemented.
-4. Add GitHub Actions build/test/deploy workflow for GitHub Pages (T-11d).
+3. (PR #19) Port the frontend to `apps/static-web`, a Vite React/TypeScript SPA. Landing page, three anonymous tries, eleven languages, editor, Neon email auth, saved drafts and private file UX are implemented; live integration remains unverified.
+4. (PR #19) Add GitHub Actions build/test/deploy workflow for GitHub Pages (T-11d); first deployment awaits merge and workflow execution.
 5. Complete security tests for exact-origin CORS, JWT validation, server-side authorization, rate limits and upload validation.
 6. Run end-to-end regression tests and document rollback before any owner-approved cutover.
 
