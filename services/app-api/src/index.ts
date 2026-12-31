@@ -48,7 +48,7 @@ await app.register(cors, {
   allowedHeaders: ["Authorization","Content-Type","X-Request-ID"]
 });
 await app.register(multipart, { limits: { fileSize: maxFileBytes, files: 1 } });
-await app.register(rateLimit, { global: false });
+await app.register(rateLimit, { global: true, max: 600, timeWindow: "1 hour" });
 
 async function authenticate(request: FastifyRequest): Promise<User | null> {
   const header = request.headers.authorization;
