@@ -7,6 +7,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
+import { getBearerToken, isAllowedOrigin, isValidUuid, parseAllowedOrigins, sanitizeUploadFilename } from "./security.js";
 
 const languages = new Set(["en","zh","hi","es","ar","fr","bn","pt","id","ur","prs-AF"]);
 const styles = new Set(["neutral","clear","concise","formal","friendly"]);
@@ -33,16 +34,16 @@ type User = { id: string; email?: string; name?: string };
 declare module "fastify" { interface FastifyRequest { user?: User; requestId: string } }
 const error = (code: string, message: string, requestId: string) => ({ error: { code, message, requestId } });
 const languagesOk = (value: unknown): value is string => typeof value === "string" && languages.has(value);
-const uuidOk = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+const allowedOrigins = parseAllowedOrigins(process.env.BEHUMAN_CORS_ORIGINS ?? "");
 
 app.addHook("onRequest", async (request, reply) => {
-  request.requestId = request.headers["x-request-id"]?.toString().slice(0, 100) || randomUUID();
+  const incomingId = request.headers["x-request-id"]?.toString();
+  request.requestId = incomingId && /^[A-Za-z0-9._:-]{1,100}$/.test(incomingId) ? incomingId : randomUUID();
   reply.header("X-Request-ID", request.requestId);
 });
 await app.register(cors, {
   origin: (origin, callback) => {
-    const allowed = (process.env.BEHUMAN_CORS_ORIGINS ?? "").split(",").map(x => x.trim()).filter(Boolean);
-    callback(null, !origin || allowed.includes(origin));
+    callback(null, isAllowedOrigin(origin, allowedOrigins));
   },
   methods: ["GET","POST","PATCH","DELETE","OPTIONS"],
   allowedHeaders: ["Authorization","Content-Type","X-Request-ID"]
@@ -51,10 +52,10 @@ await app.register(multipart, { limits: { fileSize: maxFileBytes, files: 1 } });
 await app.register(rateLimit, { global: true, max: 600, timeWindow: "1 hour" });
 
 async function authenticate(request: FastifyRequest): Promise<User | null> {
-  const header = request.headers.authorization;
-  if (!header?.startsWith("Bearer ")) return null;
+  const token = getBearerToken(request.headers.authorization);
+  if (!token) return null;
   try {
-    const { payload } = await jwtVerify(header.slice(7), jwks, { issuer });
+    const { payload } = await jwtVerify(token, jwks, { issuer });
     if (typeof payload.sub !== "string" || !payload.sub) return null;
     return { id: payload.sub, ...(typeof payload.email === "string" ? { email: payload.email } : {}) };
   } catch { return null; }
@@ -75,12 +76,14 @@ app.post("/v1/humanize", { config: { rateLimit: { max: 8, timeWindow: "1 minute"
   if (typeof body?.text !== "string" || !body.text.trim() || body.text.length > 20000 || !languagesOk(body.language) || typeof body.style !== "string" || !styles.has(body.style))
     return reply.code(400).send(error("invalid_input", "Check the text, language and style.", request.requestId));
   try {
+    const rewriteInput = { text: body.text, language: body.language, style: body.style };
     const [rewriteRes, analysisRes] = await Promise.all([
-      fetch(`${nlpUrl}/v1/rewrite`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000) }),
+      fetch(`${nlpUrl}/v1/rewrite`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(rewriteInput), signal: AbortSignal.timeout(45000) }),
       fetch(`${nlpUrl}/v1/analyze`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: body.text, language: body.language }), signal: AbortSignal.timeout(30000) }).catch(() => null)
     ]);
     if (!rewriteRes.ok) throw new Error("NLP rewrite unavailable");
-    const rewrite = await rewriteRes.json() as { rewritten_text: string; changed: boolean; status: string; language: string; style: string; warnings?: string[] };
+    const rewrite = await rewriteRes.json() as { rewritten_text?: unknown; changed?: unknown; status?: unknown; language?: unknown; style?: unknown; warnings?: unknown };
+    if (typeof rewrite.rewritten_text !== "string" || typeof rewrite.changed !== "boolean" || typeof rewrite.status !== "string" || typeof rewrite.language !== "string" || typeof rewrite.style !== "string" || (rewrite.warnings !== undefined && (!Array.isArray(rewrite.warnings) || !rewrite.warnings.every((item): item is string => typeof item === "string")))) throw new Error("Invalid NLP rewrite response");
     const analysis = analysisRes?.ok ? await analysisRes.json() as { structure?: { word_count?: number; sentence_count?: number }; language?: { label?: string; note?: string; needs_review?: boolean } } : undefined;
     const notes = [...(rewrite.warnings ?? [])];
     if (!rewrite.changed) notes.push("No safe change was found, so your original text was kept.");
@@ -99,12 +102,12 @@ app.post("/v1/documents", async (request, reply) => {
   return reply.code(201).send(rows[0]);
 });
 app.get<{ Params: { id: string } }>("/v1/documents/:id", async (request, reply) => {
-  if (!uuidOk(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
+  if (!isValidUuid(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
   const rows = await sql`SELECT id::text AS id,title,content,language,created_at,updated_at FROM public.documents WHERE id=${request.params.id}::uuid AND user_id=${owner(request)}`;
   return rows[0] ?? reply.code(404).send(error("not_found","Document not found.",request.requestId));
 });
 app.patch<{ Params: { id: string } }>("/v1/documents/:id", async (request, reply) => {
-  if (!uuidOk(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
+  if (!isValidUuid(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
   const b = request.body as { title?: unknown; content?: unknown; language?: unknown };
   if (!b || (b.title === undefined && b.content === undefined && b.language === undefined) || (b.title !== undefined && typeof b.title !== "string") || (b.content !== undefined && (typeof b.content !== "string" || b.content.length > 100000)) || (b.language !== undefined && !languagesOk(b.language)))
     return reply.code(400).send(error("invalid_input","Invalid document fields.",request.requestId));
@@ -112,7 +115,7 @@ app.patch<{ Params: { id: string } }>("/v1/documents/:id", async (request, reply
   return rows[0] ?? reply.code(404).send(error("not_found","Document not found.",request.requestId));
 });
 app.delete<{ Params: { id: string } }>("/v1/documents/:id", async (request, reply) => {
-  if (!uuidOk(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
+  if (!isValidUuid(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid document ID.",request.requestId));
   const rows = await sql`DELETE FROM public.documents WHERE id=${request.params.id}::uuid AND user_id=${owner(request)} RETURNING id`;
   if (!rows[0]) return reply.code(404).send(error("not_found","Document not found.",request.requestId));
   return reply.code(204).send();
@@ -120,33 +123,40 @@ app.delete<{ Params: { id: string } }>("/v1/documents/:id", async (request, repl
 
 app.get("/v1/files", async request => sql`SELECT id::text AS id,file_name,content_type,size_bytes,created_at FROM public.user_files WHERE user_id=${owner(request)} ORDER BY created_at DESC LIMIT 100`);
 app.post("/v1/files", async (request, reply) => {
+  const part = await request.file();
+  if (!part) return reply.code(400).send(error("invalid_input","Choose a file to upload.",request.requestId));
+  const chunks: Buffer[] = []; let size = 0;
+  for await (const chunk of part.file) {
+    const data = Buffer.from(chunk); size += data.length;
+    if (size > maxFileBytes) return reply.code(413).send(error("too_large","File exceeds 10 MiB.",request.requestId));
+    chunks.push(data);
+  }
+  if (!size) return reply.code(400).send(error("invalid_input","Empty files are not allowed.",request.requestId));
+  const displayName = sanitizeUploadFilename(part.filename);
+  const objectKey = `${owner(request)}/${randomUUID()}-${displayName}`;
+  await s3.send(new PutObjectCommand({ Bucket: bucket, Key: objectKey, Body: Buffer.concat(chunks), ContentType: "application/octet-stream" }));
   try {
-    const part = await request.file();
-    if (!part) return reply.code(400).send(error("invalid_input","Choose a file to upload.",request.requestId));
-    const chunks: Buffer[] = []; let size = 0;
-    for await (const chunk of part.file) { const data = Buffer.from(chunk); size += data.length; if (size > maxFileBytes) return reply.code(413).send(error("too_large","File exceeds 10 MiB.",request.requestId)); chunks.push(data); }
-    if (!size) return reply.code(400).send(error("invalid_input","Empty files are not allowed.",request.requestId));
-    const displayName = part.filename.replace(/[^a-zA-Z0-9._ -]/g,"-").slice(0,120) || "upload";
-    const objectKey = `${owner(request)}/${randomUUID()}-${displayName}`;
-    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: objectKey, Body: Buffer.concat(chunks), ContentType: "application/octet-stream" }));
-    try {
-      const rows = await sql`INSERT INTO public.user_files(user_id,object_key,file_name,content_type,size_bytes) VALUES(${owner(request)},${objectKey},${displayName},'application/octet-stream',${size}) RETURNING id::text AS id,file_name,size_bytes,created_at`;
-      return reply.code(201).send(rows[0]);
-    } catch (e) { await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey })); throw e; }
-  } catch { return reply.code(400).send(error("upload_failed","The file could not be uploaded.",request.requestId)); }
+    const rows = await sql`INSERT INTO public.user_files(user_id,object_key,file_name,content_type,size_bytes) VALUES(${owner(request)},${objectKey},${displayName},'application/octet-stream',${size}) RETURNING id::text AS id,file_name,size_bytes,created_at`;
+    return reply.code(201).send(rows[0]);
+  } catch (insertError) {
+    try { await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey })); }
+    catch (cleanupError) { request.log.error({ requestId: request.requestId, cleanupError }, "Could not remove uploaded object after metadata failure"); }
+    throw insertError;
+  }
 });
 app.get<{ Params: { id: string } }>("/v1/files/:id/download", async (request, reply) => {
-  if (!uuidOk(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid file ID.",request.requestId));
+  if (!isValidUuid(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid file ID.",request.requestId));
   const rows = await sql`SELECT object_key,file_name FROM public.user_files WHERE id=${request.params.id}::uuid AND user_id=${owner(request)}`;
   if (!rows[0]) return reply.code(404).send(error("not_found","File not found.",request.requestId));
   const url = await getSignedUrl(s3,new GetObjectCommand({Bucket:bucket,Key:rows[0].object_key,ResponseContentDisposition:`attachment; filename="${String(rows[0].file_name).replace(/["\\r\\n]/g,"_")}"`}),{expiresIn:60});
   return { url, expiresIn: 60 };
 });
 app.delete<{ Params: { id: string } }>("/v1/files/:id", async (request, reply) => {
-  if (!uuidOk(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid file ID.",request.requestId));
-  const rows = await sql`DELETE FROM public.user_files WHERE id=${request.params.id}::uuid AND user_id=${owner(request)} RETURNING object_key`;
+  if (!isValidUuid(request.params.id)) return reply.code(400).send(error("invalid_id","Invalid file ID.",request.requestId));
+  const rows = await sql`SELECT object_key FROM public.user_files WHERE id=${request.params.id}::uuid AND user_id=${owner(request)}`;
   if (!rows[0]) return reply.code(404).send(error("not_found","File not found.",request.requestId));
   await s3.send(new DeleteObjectCommand({Bucket:bucket,Key:rows[0].object_key}));
+  await sql`DELETE FROM public.user_files WHERE id=${request.params.id}::uuid AND user_id=${owner(request)}`;
   return reply.code(204).send();
 });
 
